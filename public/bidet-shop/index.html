@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordquell Bidet-Shop</title>
+<meta name="claude:search" content="Demo-Onlineshop für Bidets auf Deutsch: Bidet-Aufsätze, Dusch-WC-Sitz, Handbrause und Reisebidet mit Preisen, Vergleichstabelle, Montageanleitung und FAQ. Besucher filtern Produkte, legen sie in den Warenkorb und sehen Summe, Versand und enthaltene Mehrwertsteuer. Helles, sachliches Sanitär-Design mit technischen Strichzeichnungen. Shopseite, Produktkatalog, E-Commerce-Vorlage.">
+<meta name="description" content="Bidet-Aufsätze, Dusch-WC-Sitze und Handbrausen. Passt auf Standard-WCs, Montage in etwa 15 Minuten, 30 Tage Rückgabe.">
+<style>
+/* Layout: sachlicher Sanitär-Katalog. Produkte als Maßzeichnungen, Daten in Mono, eine Akzentfarbe (Wasserblau). */
+:root{
+  --bg:#f4f7f8; --surface:#ffffff; --ink:#12242e; --muted:#5a6b74; --line:#d5dee2;
+  --accent:#0b6e8f; --accent-ink:#ffffff; --tint:#e3eff3; --ok:#1d7a4f;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-display:"Avenir Next","Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --radius:6px; --max:1120px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e181d; --surface:#15232a; --ink:#e6eef1; --muted:#9bb0b9; --line:#2a3d46;
+    --accent:#5cc0de; --accent-ink:#06222c; --tint:#1a3039; --ok:#6fd1a0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e181d; --surface:#15232a; --ink:#e6eef1; --muted:#9bb0b9; --line:#2a3d46;
+  --accent:#5cc0de; --accent-ink:#06222c; --tint:#1a3039; --ok:#6fd1a0; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body)}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,5vw,3.1rem)}
+h2{font-size:clamp(1.4rem,3vw,1.9rem)}
+h3{font-size:1.05rem}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+
+.topbar{background:var(--ink);color:var(--bg);font-size:.8125rem}
+.topbar .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;padding-block:7px}
+header.site{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.site .wrap{display:flex;align-items:center;gap:20px;padding-block:12px;flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-weight:700;font-size:1.25rem;letter-spacing:.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:22px;height:22px;color:var(--accent)}
+nav.main{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:.9375rem}
+nav.main a{color:var(--ink);text-decoration:none}
+nav.main a:hover{color:var(--accent);text-decoration:underline}
+.btn{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.block{width:100%;justify-content:center}
+.count{background:var(--accent-ink);color:var(--accent);border-radius:99px;min-width:22px;padding:0 6px;font-size:.8125rem;text-align:center}
+
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding-block:48px}
+.hero p.lead{font-size:1.125rem;max-width:34em;margin-top:14px;color:var(--muted)}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.hero figcaption{font-size:.8125rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.drawing{width:100%;height:auto;display:block;color:var(--ink)}
+.drawing .w{stroke:var(--accent)}
+.drawing .d{stroke:var(--muted);stroke-width:1}
+.drawing text{font:9px var(--font-mono);fill:var(--muted);stroke:none}
+
+.facts{border-block:1px solid var(--line);background:var(--surface)}
+.facts ul{list-style:none;margin:0;padding:18px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.facts li{display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts strong{font-family:var(--font-display)}
+
+section{padding-block:52px}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:.875rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-width:0}
+.card .pic{background:var(--tint);border-bottom:1px solid var(--line);padding:10px;border-radius:var(--radius) var(--radius) 0 0}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .cat{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;font-size:.875rem;color:var(--muted)}
+.card .buy{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.price{font-size:1.375rem;font-weight:600}
+.stock{color:var(--ok);font-size:.8125rem}
+
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9375rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:var(--font-display);background:var(--tint)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+tbody th{font-weight:400;color:var(--muted)}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;counter-increment:s;display:flex;flex-direction:column;gap:6px}
+.steps li::before{content:"Schritt " counter(s);font:600 .75rem var(--font-mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.note{margin-top:16px;font-size:.9375rem;color:var(--muted);max-width:65ch}
+
+.faq{display:grid;gap:10px;max-width:760px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0 16px}
+summary{cursor:pointer;font-weight:600;padding:14px 0}
+details p{padding-bottom:14px;color:var(--muted);max-width:65ch}
+
+footer{background:var(--surface);border-top:1px solid var(--line);font-size:.9375rem}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px;padding-block:36px}
+footer h3{margin-bottom:8px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.demo{border-top:1px solid var(--line);padding-block:14px;font-size:.8125rem;color:var(--muted)}
+
+.scrim{position:fixed;inset:0;background:rgba(8,20,26,.5);z-index:9;display:none}
+.scrim.open{display:block}
+aside.cart{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:10;display:none;flex-direction:column}
+aside.cart.open{display:flex}
+.cart header,.cart .foot{padding:16px 20px;border-bottom:1px solid var(--line)}
+.cart header{display:flex;justify-content:space-between;align-items:center}
+.cart .foot{border-bottom:0;border-top:1px solid var(--line);display:grid;gap:8px}
+.cart .items{flex:1;overflow-y:auto;padding:8px 20px}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qty{display:inline-flex;justify-self:start;align-items:center;border:1px solid var(--line);border-radius:var(--radius)}
+.qty button{font:inherit;background:none;border:0;color:var(--ink);width:34px;height:32px;cursor:pointer}
+.qty span{min-width:26px;text-align:center}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row.total{font-weight:600;font-size:1.125rem;border-top:1px solid var(--line);padding-top:8px}
+.x{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;padding:0}
+.msg{background:var(--tint);border-radius:var(--radius);padding:10px 12px;font-size:.875rem}
+
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:1fr;padding-block:32px}
+  .facts ul{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  nav.main{order:3;width:100%;margin-left:0}
+  header.site .btn{margin-left:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <span>Versandkostenfrei ab 50 € (Deutschland)</span>
+  <span>30 Tage Rückgabe</span>
+  <span>Kundenservice: Mo–Fr 9–17 Uhr</span>
+</div></div>
+
+<header class="site"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Nordquell Startseite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.4 8.500 7.200 12 3z"/></svg>
+    Nordquell
+  </a>
+  <nav class="main" aria-label="Hauptnavigation">
+    <a href="#produkte">Produkte</a>
+    <a href="#vergleich">Vergleich</a>
+    <a href="#montage">Montage</a>
+    <a href="#fragen">Fragen</a>
+  </nav>
+  <button class="btn" id="cart-open" type="button" aria-haspopup="dialog">Warenkorb <span class="count mono" id="cart-count">0</span></button>
+</div></header>
+
+<main id="top">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>Mit Wasser reinigen. Auf dem WC, das Sie schon haben.</h1>
+      <p class="lead">Unsere Bidet-Aufsätze sitzen zwischen Keramik und WC-Sitz und werden am vorhandenen Eckventil angeschlossen. Kein Strom, kein Handwerker, kein Umbau.</p>
+      <div class="actions">
+        <a class="btn" href="#produkte">Produkte ansehen</a>
+        <a class="btn ghost" href="#vergleich">Welches Bidet passt zu mir?</a>
+      </div>
+    </div>
+    <figure>
+      <svg class="drawing" viewBox="0 0 320 232" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Maßzeichnung: Bidet-Aufsatz auf einem WC, Draufsicht">
+        <rect x="95" y="18" width="130" height="38" rx="6"/>
+        <ellipse cx="160" cy="125" rx="58" ry="70"/>
+        <ellipse cx="160" cy="130" rx="38" ry="48"/>
+        <rect x="88" y="58" width="144" height="16" rx="4" fill="var(--tint)"/>
+        <circle cx="135" cy="66" r="3.500"/><circle cx="185" cy="66" r="3.500"/>
+        <rect x="232" y="56" width="42" height="36" rx="5" fill="var(--tint)"/>
+        <circle cx="253" cy="74" r="9"/><path d="M253 74v-7"/>
+        <path class="w" d="M160 74v22"/><path class="w" d="M156 104q4-10 8 0M152 112q8-14 16 0" stroke-width="1.300"/>
+        <path class="w" d="M274 80h18v70" stroke-dasharray="4 3"/>
+        <rect x="284" y="150" width="16" height="12" rx="2"/>
+        <path class="d" d="M135 44v-8M185 44v-8M135 40h50"/>
+        <text x="160" y="34" text-anchor="middle">14–19 cm</text>
+        <text x="292" y="176" text-anchor="middle">3/8″</text>
+        <text x="253" y="104" text-anchor="middle">Regler</text>
+        <path class="d" d="M88 224h144M88 220v8M232 220v8"/>
+        <text x="160" y="216" text-anchor="middle">passt ab 34 cm Breite</text>
+      </svg>
+      <figcaption><span>Draufsicht: Aufsatz „Eins“ auf Standard-WC</span><span class="mono">Wasserdruck 0,7–7,5 bar</span></figcaption>
+    </figure>
+  </div></div>
+
+  <div class="facts"><div class="wrap"><ul>
+    <li><strong>Passt auf Standard-WCs</strong><span class="small muted">Lochabstand 14 bis 19 cm</span></li>
+    <li><strong>Montage in etwa 15 Minuten</strong><span class="small muted">Schraubendreher genügt</span></li>
+    <li><strong>30 Tage Rückgabe</strong><span class="small muted">auch nach der Montage</span></li>
+    <li><strong>2 Jahre Gewährleistung</strong><span class="small muted">Ersatzteile einzeln bestellbar</span></li>
+  </ul></div></div>
+
+  <section id="produkte"><div class="wrap">
+    <div class="sechead">
+      <div><h2>Produkte</h2><p class="small muted">Alle Preise inkl. MwSt., zzgl. <a href="#versand">Versand</a></p></div>
+      <div class="chips" id="chips" role="group" aria-label="Nach Kategorie filtern"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div></section>
+
+  <section id="vergleich" style="padding-top:0"><div class="wrap">
+    <div class="sechead"><h2>Welches Bidet passt zu mir?</h2></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col"></th><th scope="col">Aufsatz Eins</th><th scope="col">Aufsatz Duo</th><th scope="col">Dusch-WC-Sitz Komfort</th><th scope="col">Handbrause</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Wasser</th><td>kalt</td><td>kalt und warm</td><td>warm, einstellbar</td><td>kalt</td></tr>
+        <tr><th scope="row">Stromanschluss</th><td>nein</td><td>nein</td><td>ja, Steckdose 230 V</td><td>nein</td></tr>
+        <tr><th scope="row">Anschluss</th><td>Eckventil 3/8″</td><td>Eckventil 3/8″ und Warmwasser am Waschbecken</td><td>Eckventil 3/8″</td><td>Eckventil 3/8″</td></tr>
+        <tr><th scope="row">Mietwohnung</th><td>ja, rückstandslos abbaubar</td><td>ja, rückstandslos abbaubar</td><td>ja, ersetzt den WC-Sitz</td><td>ja, Halter klebt oder schraubt</td></tr>
+        <tr><th scope="row">Geeignet für</th><td>Einsteiger</td><td>alle, die warmes Wasser möchten</td><td>höchsten Komfort, Pflege im Alter</td><td>flexible Nutzung, auch zur WC-Reinigung</td></tr>
+        <tr><th scope="row">Preis</th><td class="mono">49,00 €</td><td class="mono">79,00 €</td><td class="mono">329,00 €</td><td class="mono">39,00 €</td></tr>
+      </tbody>
+    </table></div>
+  </div></section>
+
+  <section id="montage" style="padding-top:0"><div class="wrap">
+    <div class="sechead"><h2>Montage in drei Schritten</h2></div>
+    <ol class="steps">
+      <li><h3>Eckventil schließen, Sitz abnehmen</h3><p class="muted">Das Eckventil sitzt neben oder hinter dem WC. Zudrehen, einmal spülen, dann die beiden Schrauben des WC-Sitzes lösen.</p></li>
+      <li><h3>Aufsatz auflegen, Sitz wieder festschrauben</h3><p class="muted">Der Aufsatz liegt zwischen Keramik und Sitz. Die verstellbaren Laschen gleichen den Lochabstand aus.</p></li>
+      <li><h3>T-Stück anschließen, Ventil öffnen</h3><p class="muted">Das mitgelieferte T-Stück kommt zwischen Eckventil und Spülkasten-Schlauch. Ventil öffnen, Dichtheit prüfen, fertig.</p></li>
+    </ol>
+    <p class="note">Bei Unterputz-Spülkästen liegt das Eckventil hinter der Drückerplatte. Dafür gibt es ein eigenes Anschluss-Set. Schreiben Sie uns vor der Bestellung, wir helfen bei der Auswahl.</p>
+  </div></section>
+
+  <section id="fragen" style="padding-top:0"><div class="wrap">
+    <div class="sechead"><h2>Häufige Fragen</h2></div>
+    <div class="faq">
+      <details><summary>Passt der Aufsatz auf mein WC?</summary><p>Auf fast alle Stand- und Wand-WCs mit zwei Befestigungsschrauben im Abstand von 14 bis 19 cm. Bei WC-Sitzen mit Absenkautomatik und verdeckter Befestigung hilft ein Blick in die Montageanleitung des Sitzes oder eine kurze Nachricht an uns.</p></details>
+      <details><summary>Ist kaltes Wasser nicht unangenehm?</summary><p>Die meisten empfinden es als frisch, nicht als kalt, weil der Strahl fein ist und nur wenige Sekunden läuft. Wer es wärmer möchte, wählt den Aufsatz Duo oder den Dusch-WC-Sitz.</p></details>
+      <details><summary>Darf ich das in einer Mietwohnung montieren?</summary><p>Ja. Es wird nichts gebohrt und nichts dauerhaft verändert. Beim Auszug bauen Sie den Aufsatz in wenigen Minuten wieder ab.</p></details>
+      <details><summary>Wie hygienisch ist die Düse?</summary><p>Die Düse fährt nur beim Benutzen aus und spült sich vor und nach jedem Gebrauch selbst. Ein eingebauter Rückflussverhinderer trennt das Gerät vom Trinkwassernetz.</p></details>
+      <details id="versand"><summary>Was kostet der Versand und wie lange dauert er?</summary><p>Innerhalb Deutschlands 4,90 €, ab 50 € Bestellwert kostenlos. Lagerware verlässt unser Lager in 1 bis 2 Werktagen.</p></details>
+      <details><summary>Wie funktioniert die Rückgabe?</summary><p>Sie haben 30 Tage Zeit, auch wenn das Produkt schon montiert war. Das gesetzliche Widerrufsrecht von 14 Tagen bleibt davon unberührt.</p></details>
+    </div>
+  </div></section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div><h3>Nordquell</h3><p class="muted">Bidets und Zubehör für das WC, das Sie schon haben.</p></div>
+    <div><h3>Kontakt</h3><ul class="muted"><li>[Firmenname und Rechtsform]</li><li>[Straße, PLZ, Ort]</li><li>[E-Mail-Adresse]</li><li>[Telefonnummer]</li></ul></div>
+    <div><h3>Zahlung und Versand</h3><ul class="muted"><li>PayPal, Kreditkarte, Lastschrift, Vorkasse</li><li>Versand mit DHL</li><li>4,90 €, ab 50 € kostenlos</li></ul></div>
+    <div><h3>Rechtliches</h3><ul><li><a href="#">Impressum</a></li><li><a href="#">Datenschutz</a></li><li><a href="#">AGB</a></li><li><a href="#">Widerrufsbelehrung</a></li></ul></div>
+  </div>
+  <div class="wrap demo">Demo-Shop. Marke, Produkte, Preise und Konditionen sind Platzhalter. Es kann nichts bestellt werden. Die Seite lädt keine Schriften, Skripte oder Bilder von Drittanbietern.</div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+  <header><h2 id="cart-title">Warenkorb</h2><button class="x" id="cart-close" type="button">Schließen</button></header>
+  <div class="items" id="cart-items"></div>
+  <div class="foot" id="cart-foot"></div>
+</aside>
+
+<script>
+const eur = new Intl.NumberFormat('de-DE', {style:'currency', currency:'EUR'});
+const SHIPPING = 4.9, FREE_FROM = 50, VAT = 0.19;
+
+const svg = inner => `<svg class="drawing" viewBox="0 0 200 130" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const wc = `<ellipse cx="92" cy="78" rx="40" ry="46"/><ellipse cx="92" cy="82" rx="26" ry="31"/><rect x="50" y="8" width="84" height="22" rx="4"/>`;
+const DRAW = {
+  eins: svg(`${wc}<rect x="44" y="31" width="96" height="11" rx="3" fill="var(--surface)"/><rect x="140" y="29" width="28" height="26" rx="4" fill="var(--surface)"/><circle cx="154" cy="42" r="6"/><path class="w" d="M92 42v14M88 64q4-9 8 0"/>`),
+  duo: svg(`${wc}<rect x="44" y="31" width="96" height="11" rx="3" fill="var(--surface)"/><rect x="140" y="26" width="34" height="44" rx="4" fill="var(--surface)"/><circle cx="157" cy="39" r="6"/><circle cx="157" cy="57" r="6"/><path class="w" d="M86 42v14M98 42v14M82 64q4-9 8 0M94 64q4-9 8 0"/>`),
+  sitz: svg(`<rect x="50" y="6" width="84" height="20" rx="4"/><path d="M48 34h88v40a44 50 0 0 1-88 0z" fill="var(--surface)"/><ellipse cx="92" cy="76" rx="27" ry="34"/><rect x="136" y="34" width="26" height="58" rx="5" fill="var(--surface)"/><path d="M143 46h12M143 56h12M143 66h12M143 76h12"/><path class="w" d="M92 36v12M88 56q4-9 8 0"/><path class="d" d="M162 88q18 2 18 22" stroke-dasharray="3 3"/><text x="176" y="122" text-anchor="middle">230 V</text>`),
+  hand: svg(`<rect x="30" y="20" width="16" height="44" rx="4"/><path d="M46 34h30l22-14 10 14-24 16H46"/><path class="w" d="M108 22l14-8M112 30l16-4M112 38l15 3"/><path d="M38 64c0 40 50 50 90 36s40-40 20-52" stroke-dasharray="2 4"/><rect x="140" y="34" width="20" height="14" rx="3"/>`),
+  reise: svg(`<rect x="74" y="44" width="46" height="72" rx="12" fill="var(--surface)"/><path d="M86 44V32h22v12"/><path d="M97 32V20l34-10"/><path class="w" d="M134 9l10-3M135 14l10 1"/><path class="d" d="M74 80h46"/><text x="97" y="100" text-anchor="middle">450 ml</text>`),
+  tstueck: svg(`<rect x="60" y="52" width="80" height="26" rx="4" fill="var(--surface)"/><rect x="88" y="78" width="24" height="30" rx="3" fill="var(--surface)"/><rect x="44" y="48" width="16" height="34" rx="3"/><rect x="140" y="48" width="16" height="34" rx="3"/><rect x="84" y="108" width="32" height="10" rx="3"/><text x="100" y="40" text-anchor="middle">3/8″ × 3/8″ × 3/8″</text>`)
+};
+
+const PRODUCTS = [
+  {id:'eins', cat:'Aufsätze', name:'Bidet-Aufsatz Eins', price:49, points:['Kaltwasser, stufenlos regelbar','Selbstreinigende Düse','T-Stück und Schlauch enthalten']},
+  {id:'duo', cat:'Aufsätze', name:'Bidet-Aufsatz Duo', price:79, points:['Warm- und Kaltwasser','Zwei Düsen, getrennt regelbar','Anschluss-Set für Warmwasser enthalten']},
+  {id:'sitz', cat:'Dusch-WC', name:'Dusch-WC-Sitz Komfort', price:329, points:['Beheizter Sitz, Warmwasser, Warmluft','Bedienung seitlich am Sitz','Braucht eine Steckdose in WC-Nähe']},
+  {id:'hand', cat:'Handbrausen', name:'Handbrause-Set', price:39, points:['Edelstahl, 1,5 m Schlauch','Absperrventil am T-Stück','Wandhalter zum Kleben oder Schrauben']},
+  {id:'reise', cat:'Unterwegs', name:'Reisebidet', price:14.9, points:['450 ml, faltbar','Abgewinkelte Düse','Ohne Anschluss nutzbar']},
+  {id:'tstueck', cat:'Zubehör', name:'T-Stück 3/8″ mit Absperrhahn', price:9.9, points:['Messing, verchromt','Für Eckventile mit 3/8″','Dichtungen enthalten']}
+];
+const CATS = ['Alle', ...new Set(PRODUCTS.map(p => p.cat))];
+
+let state = {cart:{}, filter:'Alle', open:false, notice:false};
+const $ = id => document.getElementById(id);
+
+function renderChips(){
+  $('chips').innerHTML = CATS.map(c => `<button class="chip" type="button" data-cat="${c}" aria-pressed="${c === state.filter}">${c}</button>`).join('');
+}
+function renderGrid(){
+  const list = PRODUCTS.filter(p => state.filter === 'Alle' || p.cat === state.filter);
+  $('grid').innerHTML = list.map(p => `
+    <article class="card">
+      <div class="pic">${DRAW[p.id]}</div>
+      <div class="body">
+        <span class="cat">${p.cat}</span>
+        <h3>${p.name}</h3>
+        <ul>${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
+        <div class="buy">
+          <div><span class="price mono">${eur.format(p.price)}</span><br><span class="small muted">inkl. MwSt., zzgl. Versand</span><br><span class="stock">Auf Lager, Versand in 1–2 Werktagen</span></div>
+          <button class="btn block" type="button" data-add="${p.id}">In den Warenkorb</button>
+        </div>
+      </div>
+    </article>`).join('');
+}
+function renderCart(){
+  const lines = Object.entries(state.cart).map(([id, n]) => ({p: PRODUCTS.find(x => x.id === id), n})).filter(l => l.p && l.n > 0);
+  const count = lines.reduce((s, l) => s + l.n, 0);
+  const sub = lines.reduce((s, l) => s + l.n * l.p.price, 0);
+  const ship = !count || sub >= FREE_FROM ? 0 : SHIPPING;
+  const total = sub + ship;
+  $('cart-count').textContent = count;
+  $('cart-items').innerHTML = count ? lines.map(l => `
+    <div class="item">
+      <strong>${l.p.name}</strong><span class="mono">${eur.format(l.n * l.p.price)}</span>
+      <span class="qty"><button type="button" data-dec="${l.p.id}" aria-label="Menge verringern">−</button><span class="mono">${l.n}</span><button type="button" data-inc="${l.p.id}" aria-label="Menge erhöhen">+</button></span>
+      <button class="x small" type="button" data-del="${l.p.id}">Entfernen</button>
+    </div>`).join('') : '<p class="muted" style="padding:16px 0">Ihr Warenkorb ist leer.</p>';
+  $('cart-foot').innerHTML = count ? `
+    <div class="row"><span>Zwischensumme</span><span class="mono">${eur.format(sub)}</span></div>
+    <div class="row"><span>Versand (Deutschland)</span><span class="mono">${ship ? eur.format(ship) : 'kostenlos'}</span></div>
+    ${ship ? `<p class="small muted">Noch ${eur.format(FREE_FROM - sub)} bis zum kostenlosen Versand.</p>` : ''}
+    <div class="row total"><span>Gesamtsumme</span><span class="mono">${eur.format(total)}</span></div>
+    <p class="small muted">inkl. ${eur.format(total - total / (1 + VAT))} MwSt. (19 %)</p>
+    <button class="btn block" type="button" id="checkout">Zur Kasse</button>
+    ${state.notice ? '<p class="msg" role="status">Demo-Shop: Die Kasse ist noch nicht angebunden. Es wurde nichts bestellt.</p>' : ''}` : '';
+  $('cart').classList.toggle('open', state.open);
+  $('scrim').classList.toggle('open', state.open);
+}
+function render(){ renderChips(); renderGrid(); renderCart(); }
+function setQty(id, n){ if (n <= 0) delete state.cart[id]; else state.cart[id] = Math.min(n, 20); state.notice = false; renderCart(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, .scrim'); if (!t) return;
+  const d = t.dataset;
+  if (d.cat) { state.filter = d.cat; renderChips(); renderGrid(); }
+  else if (d.add) { state.open = true; setQty(d.add, (state.cart[d.add] || 0) + 1); $('cart-close').focus(); }
+  else if (d.inc) setQty(d.inc, state.cart[d.inc] + 1);
+  else if (d.dec) setQty(d.dec, state.cart[d.dec] - 1);
+  else if (d.del) setQty(d.del, 0);
+  else if (t.id === 'cart-open') { state.open = true; renderCart(); $('cart-close').focus(); }
+  else if (t.id === 'cart-close' || t.id === 'scrim') { state.open = false; renderCart(); $('cart-open').focus(); }
+  else if (t.id === 'checkout') { state.notice = true; renderCart(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.open) { state.open = false; renderCart(); $('cart-open').focus(); } });
+
+function start(saved){
+  if (saved && saved.cart) state = {...state, cart: saved.cart, filter: CATS.includes(saved.filter) ? saved.filter : 'Alle'};
+  render();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({cart: state.cart, filter: state.filter}));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+</script>
+</body>
+</html>
