@@ -67,12 +67,17 @@ export default [
     return ctx.weiter('/produkte/' + id);
   }, f => neuSeite(ctx, { ...eingaben(ctx), partner: ctx.f('partner') }, f))],
   ['GET', '/produkte/:id', 'nutzer', (ctx, id) => produktSeite(ctx, id)],
-  ['POST', '/produkte/:id', 'nutzer', (ctx, id) => abfangen(async () => {
+  ['POST', '/produkte/:id', 'nutzer', (ctx, id) => { let bestandJetzt; return abfangen(async () => {
     const neu = lesen(ctx), eingabe = neu.bestand;
     const erloschen = await tx(async t => {
       const alt = await laden(ctx, id, t, 'for update');
-      // Nur die Differenz buchen: Während das Formular offen war, können Bestellungen eingegangen sein.
-      neu.bestand = Math.max(0, alt.bestand + eingabe - ganz(ctx.f('bestand_alt') || String(alt.bestand), 'Stückzahl', 0, 100000));
+      // Während das Formular offen war, können Bestellungen eingegangen sein. Doppeltes Absenden darf nichts ändern.
+      const gezeigt = ganz(ctx.f('bestand_alt') || String(alt.bestand), 'Stückzahl', 0, 100000);
+      if (eingabe === gezeigt) neu.bestand = alt.bestand;
+      else if (alt.bestand !== gezeigt && alt.bestand !== eingabe) {
+        bestandJetzt = alt.bestand;
+        throw new Eingabefehler(`Der Bestand hat sich inzwischen geändert und liegt jetzt bei ${alt.bestand} Stück. Bitte prüfe die Stückzahl und speichere noch einmal.`);
+      }
       const geaendert = Object.keys(neu).filter(f => alt[f] !== neu[f]);
       const [partner] = await t('select * from partner where id = $1', [alt.partner_id]);
       const weg = !!alt.freigegeben_am && (fehltFuerFreigabe(neu, partner).length > 0 || (!ctx.admin && geaendert.some(f => !frei.includes(f)))), k = Object.keys(neu);
@@ -82,7 +87,7 @@ export default [
     }).catch(doppelt);
     ctx.melden(erloschen ? 'Gespeichert. Das Produkt braucht jetzt eine neue Freigabe.' : 'Gespeichert.');
     return ctx.weiter('/produkte/' + id);
-  }, f => produktSeite(ctx, id, f, eingaben(ctx)))],
+  }, f => produktSeite(ctx, id, f, { ...eingaben(ctx), ...(bestandJetzt === undefined ? {} : { bestand: bestandJetzt, bestand_alt: bestandJetzt }) })); }],
   ['POST', '/produkte/:id/freigabe', 'admin', async (ctx, id) => {
     const p = await laden(ctx, id), an = ctx.f('frei') === '1', [partner] = await q('select * from partner where id = $1', [p.partner_id]);
     if (an && fehltFuerFreigabe(p, partner).length) throw new Eingabefehler('Für die Freigabe fehlen noch Angaben.');

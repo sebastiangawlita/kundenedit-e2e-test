@@ -198,6 +198,11 @@ test('Funde aus der Prüfung bleiben behoben', async () => {
   await q('update produkt set bestand = 5 where id = $1', [prA]); await bestelle('pa', '7990-490', { menge: '4' });
   await a.hole('/produkte/' + prA, produkt('pa', '79,90', { sicherheit: 'neu', bestand: '5', bestand_alt: '5', lieferzeit: '3 Tage' }));
   assert.equal((await q('select bestand from produkt where id = $1', [prA]))[0].bestand, 1);
+  // Doppeltes Speichern bucht nur einmal, ein echter Konflikt wird gemeldet
+  const lager = async () => (await q('select bestand from produkt where id = $1', [prA]))[0].bestand, form = (bestand, bestand_alt) => a.hole('/produkte/' + prA, produkt('pa', '79,90', { sicherheit: 'neu', bestand, bestand_alt }));
+  await Promise.all([form('15', '1'), form('15', '1')]); assert.equal(await lager(), 15);
+  const konflikt = await form('20', '18'); assert.equal(konflikt.status, 422); assert.match(konflikt.text, /name="bestand_alt" value="15"/); assert.equal(await lager(), 15);
+  await form('1', '15'); assert.equal(await lager(), 1);
   const zuviel = await gast.hole('/bestellen/pa', kunde('7990-490', { menge: '5' })); assert.equal(zuviel.status, 422); assert.match(zuviel.text, /data-summe>84,80/);
   // Provision bleibt nach Eingabefehler stehen
   const r = await admin.hole('/partner/' + pa, { ...stamm('Firma A', 'a'), agb_url: 'kaputt', provision: '15,00', mindest: '2,00', start: '10,00', start_monate: '3' }); assert.equal(r.status, 422); assert.match(r.text, /value="15,00"/);
