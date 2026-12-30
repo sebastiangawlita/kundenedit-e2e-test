@@ -952,3 +952,4 @@ html:has(.stick.on){scroll-padding-bottom:130px}
 .f-up{min-height:44px}
 @media(max-width:309px){.wrap{overflow-wrap:anywhere}}
 .week>section[id]{scroll-margin-top:18px}
+[data-ohne-link][hidden]{display:none!important}

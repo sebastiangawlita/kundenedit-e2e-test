@@ -77,7 +77,7 @@ function menu(){
  dialog('Menü','<nav class="menu-items mnav" aria-label="Mobiles Menü">'+rows.map((r,i)=>r.replace(/^<(\w+)/,'<$1 style="--i:'+i+'"')).join('')+'</nav><button class="button coral" data-act="finder">Produktfinder starten</button><div class="mnav-foot"><a href="/partnerlinks/">Partnerlinks</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></div>','drawer');
 }
 const quiz=[
- ['Wo willst du die Po-Dusche nutzen?',['Meistens zu Hause','Meistens auf Reisen','Zu Hause und unterwegs','Im Camper oder auf dem Zeltplatz','Beim Wandern mit Rucksack']],
+ ['Wo willst du die <span class="nb">Po-Dusche</span> nutzen?',['Meistens zu Hause','Meistens auf Reisen','Zu Hause und unterwegs','Im Camper oder auf dem Zeltplatz','Beim Wandern mit Rucksack']],
  ['Wie viel Platz hast du dafür?',['Neben dem WC ist Platz für einen Tank.','Sie muss in meinen Kulturbeutel passen.']],
  ['Wie möchtest du den Strahl auslösen?',['Mit einer Akkupumpe','Von Hand, ganz ohne Aufladen','Beides ist für mich okay.']],
  ['Was ist dir besonders wichtig?',['Viel Wasser auf Vorrat','Wenig Gewicht im Gepäck','Nur die Brause in der Hand, kein Tank']]
@@ -345,3 +345,5 @@ document.addEventListener('click',e=>{
 // Ein Anker auf eine Frage klappt sie auf.
 function openHash(){let el;try{el=location.hash.length>1&&document.querySelector(location.hash)}catch{}const d=el&&(el.matches('details')?el:el.closest('details'));if(d)d.open=true}
 addEventListener('hashchange',openHash);openHash();
+// Hinweise, die nur ohne Partnerlink stimmen: data-ohne-link="id id" oder "alle".
+$$('[data-ohne-link]').forEach(el=>{const v=el.dataset.ohneLink,ids=v==='alle'?models.map(m=>m.id):v.split(' ');if(ids.some(id=>link(id)))el.hidden=true});
