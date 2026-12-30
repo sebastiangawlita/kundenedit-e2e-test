@@ -111,7 +111,7 @@ function finder(){
   const options=[
    ['Tropenstrahl','Du hast Platz für einen separaten Tank. So bleiben die 2,3 Liter neben dem WC und du hältst nur die Brause in der Hand.'+(answers[0]===2?' Für kurze Reisen lohnt sich zusätzlich der Blick auf ein Reisebidet.':'')+(answers[2]===1?' Ganz ohne Aufladen kommt nur die Quetschflasche aus. Sie fasst aber deutlich weniger Wasser.':'')],
    ['Akku-Reisebidet','Ein kompakter Tank direkt am Griff spart Platz unterwegs. Die Pumpe übernimmt den Druck. Dafür hältst du das Wasser mit in der Hand und füllst öfter nach.'],
-   ['Quetschflasche','Ein Modell zum Zusammendrücken ist leicht und kommt ohne Strom aus. Die Flasche hältst du dabei selbst in der Hand. Den Wasserdruck bestimmst du mit der Hand. Dafür ist der Vorrat kleiner als bei einem separaten Tank.']
+   ['Quetschflasche','Ein Modell zum Zusammendrücken ist leicht und kommt ohne Strom aus. Die Flasche hältst du dabei selbst in der Hand. Den Druck dosierst du selbst. Dafür ist der Vorrat kleiner als bei einem separaten Tank.']
   ];
   const model=models[k];
   const outside=answers[0]>=3;
@@ -331,5 +331,9 @@ document.addEventListener('click',e=>{
  const scope=chip.closest('section')||document,value=chip.dataset.filter;let shown=0;
  scope.querySelectorAll('[data-filter]').forEach(c=>c.setAttribute('aria-pressed',String(c===chip)));
  scope.querySelectorAll('[data-cat]').forEach(el=>{const on=value==='alle'||el.dataset.cat.split(' ').includes(value);el.hidden=!on;if(on){shown++;el.classList.remove('reveal');void el.offsetWidth;el.classList.add('reveal')}});
- note(shown+(shown===1?' Eintrag':' Einträge')+' angezeigt');
+ const q=[...scope.querySelectorAll('[data-cat]:not([hidden]) details')].length;
+ note(q?q+(q===1?' Frage':' Fragen')+' angezeigt':shown+(shown===1?' Eintrag':' Einträge')+' angezeigt');
 });
+// Ein Anker auf eine Frage klappt sie auf.
+function openHash(){let el;try{el=location.hash.length>1&&document.querySelector(location.hash)}catch{}const d=el&&(el.matches('details')?el:el.closest('details'));if(d)d.open=true}
+addEventListener('hashchange',openHash);openHash();

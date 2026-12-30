@@ -918,3 +918,26 @@ a.a-tile:hover{box-shadow:0 10px 0 -4px #04212622}
 @media(max-width:640px){.stick-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}.stick-name{grid-row:1/span 2}.stick .ad-tag{grid-column:2;justify-self:end;font-size:.7rem;line-height:1}.stick .button{grid-column:2}}
 .story-body section>p+p{margin-top:.85em}
 .mega-card:not(.tropenstrahl) .mega-img img{width:86%;height:86%}
+@media(min-width:761px) and (max-width:1060px){.article-card{gap:0}}
+@media(max-width:640px){.stick.on~.totop{bottom:112px}}
+footer.fx.no-cta{padding-top:8px}
+/* Runde 7c */
+.toc.plain ol{list-style:none;padding-left:0}
+@media(min-width:761px){
+ .rg-hub .read-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rg-hub .article-card{display:flex;align-items:start;gap:0}
+ .rg-hub .article-card .art{flex:none;aspect-ratio:1.43;margin-bottom:18px}
+ .rg-hub .article-copy{display:flex;flex-direction:column;align-items:start;flex:1;width:100%}
+ .rg-hub .article-card h3{font-size:clamp(1.4rem,2.1vw,2.3rem);margin-bottom:16px}
+ .rg-hub .article-card .text-btn{margin-top:auto}
+ .model-grid.solo{grid-template-columns:100%}
+ .model-grid.solo .model-card{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);grid-template-rows:1fr repeat(5,auto) 1fr;column-gap:clamp(26px,4.4vw,76px);background:var(--sand);border-radius:32px;padding:clamp(14px,1.6vw,24px)}
+ .model-grid.solo .model-image{grid-area:1/1/-1/2;aspect-ratio:1.5;background:#e6d3b1}
+ .model-grid.solo .model-card>:not(.model-image){grid-column:2}
+ .model-grid.solo .card-tag{grid-row:2;margin-top:0}
+ .model-grid.solo h3{grid-row:3}
+ .model-grid.solo .model-type{grid-row:4}
+ .model-grid.solo .model-card p{grid-row:5}
+ .model-grid.solo .model-card>.text-btn{grid-row:6;margin-top:0;justify-self:start}
+}
+@media(min-width:901px){.a-side-top:not(:has(.a-here))>div:after{content:"";display:block;height:calc(1.12rem + 18px)}}
