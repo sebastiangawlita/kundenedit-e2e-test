@@ -379,3 +379,9 @@ footer .brand{flex-shrink:0}footer nav{min-width:0}
 .story-body ol.numbered{list-style:decimal;padding-left:1.4em;margin:16px 0}.story-body ol.numbered li::marker{font-weight:700;color:var(--deep)}.story-body ol.numbered li{margin-bottom:10px;padding-left:4px}
 @media(max-width:760px){.quiz .text-btn.under{margin-inline:auto}}
 @media(max-height:500px){.media:not(.panorama):not(.portrait) .stage{aspect-ratio:auto}}
+.cta-cell{display:block}
+.hero-note{margin-top:18px;font-size:.9rem;color:var(--cream);opacity:.92;max-width:40ch}.hero-note a{text-decoration:underline;text-underline-offset:3px}
+footer nav{flex-wrap:wrap;justify-content:flex-end;gap:6px 24px}
+@media(max-width:900px){footer nav{justify-content:flex-start}}
+.compare td .text-btn{overflow-wrap:anywhere}
+.hero .pitch p.hero-note,.hero p.hero-note{font-size:.92rem;line-height:1.45;margin-top:18px;max-width:38ch}

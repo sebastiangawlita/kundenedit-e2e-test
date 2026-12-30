@@ -8,8 +8,9 @@ if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)){console.error('Bitte die
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const offen=[];
 for(const f of ['impressum/index.html','datenschutz/index.html','partnerlinks/index.html'])if(read(f).includes('class="todo"'))offen.push(f+': Platzhalter in gelben Klammern ausfüllen');
-{const w={};try{new Function('window',read('partner.js'))(w)}catch{}
+const w={};{try{new Function('window',read('partner.js'))(w)}catch{}
 if(!Object.values(w.PF_PARTNER||{}).some(p=>/^https:\/\//.test(p?.url||'')))offen.push('partner.js: noch kein Partnerlink eingetragen')}
+for(const [id,p] of Object.entries(w.PF_PARTNER||{}))if(/^https:\/\//.test(p?.url||'')&&/Entwurf|noch offen|noch erprobt/.test(read('produkte/'+id+'/index.html')))offen.push('produkte/'+id+'/: Seite nennt das Modell noch Entwurf, obwohl ein Partnerlink eingetragen ist');
 if(offen.length){console.error('Noch nicht bereit für den Livegang:\n- '+offen.join('\n- '));process.exit(1)}
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets'].includes(e.name)?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 const urls=[];
@@ -33,7 +34,7 @@ for(const f of walk(root).filter(f=>f.endsWith('index.html'))){
  fs.writeFileSync(f,s);if(!['/impressum/','/datenschutz/'].includes(rel))urls.push(url);
 }
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(u=>' <url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n');
-fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /reisevorschau/\n\nSitemap: '+domain+'/sitemap.xml\n');
+fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\n\nSitemap: '+domain+'/sitemap.xml\n');
 const v=JSON.parse(read('vercel.json'));v.headers[0].headers=v.headers[0].headers.filter(h=>h.key!=='X-Robots-Tag');
 if(!v.headers.some(h=>h.source==='/reisevorschau/(.*)'))v.headers.push({source:'/reisevorschau/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]});
 fs.writeFileSync(path.join(root,'vercel.json'),JSON.stringify(v,null,1)+'\n');
