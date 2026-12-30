@@ -1038,3 +1038,52 @@ details[open] summary:after{background-size:100% 2px,2px 0;rotate:180deg}
  a{text-decoration:none}
  main a[href^="http"]:after{content:" (" attr(href) ")";font-weight:400;font-size:.85em;overflow-wrap:anywhere}
 }
+
+/* Feinschliff 2 */
+/* Raster: Bänder und Beitrag auf die gemeinsame linke Kante */
+.room,.finder-core{max-width:1450px}
+.step-layout{max-width:none}
+@media(min-width:1061px){
+ .story-grid{max-width:none;grid-template-columns:minmax(0,43rem) minmax(245px,27%);justify-content:space-between;gap:5vw}
+}
+/* Fragenblöcke: Überschrift begleitet die Liste, statt eine leere Spalte zu lassen */
+@media(min-width:1025px){
+ .guide>div:first-child,.b-vfaq-head,.rg-faq-head{position:sticky;top:calc(var(--header) + 60px);align-self:start}
+}
+@media(min-width:1061px) and (min-height:780px){
+ .story-grid>aside{position:sticky;top:calc(var(--header) + 32px)}
+}
+/* Vergleich: Fragen wie auf Start- und Produktseite, Links der Kurzkarten auf einer Linie */
+@media(min-width:761px){
+ .b-vfaq summary{font-size:clamp(1.1rem,1.39vw,1.47rem);padding-block:25px}
+}
+@media(min-width:1061px){
+ .b-pick-copy{align-self:stretch}
+ .b-pick .text-btn{margin-top:auto}
+}
+/* Camping-Hinweis als eigene Karte statt eingeklemmter Zeile */
+.camp-link{border:1px solid var(--line);border-radius:28px;background:#fffdf5;padding:clamp(24px,3.2vw,48px) clamp(22px,3.6vw,56px);margin-top:clamp(40px,4.6vw,76px)}
+.camp-link h3{font-size:clamp(1.7rem,2.6vw,2.6rem)}
+@media(max-width:760px){.camp-link{border-radius:22px}}
+/* Platzhinweis: nur so viel Reserve wie der längste Text braucht */
+#place-note{min-height:6em}
+@media(min-width:1300px){#place-note{min-height:4.5em}}
+@media(max-width:350px){#place-note{min-height:7.5em}}
+/* Textlink als Button: gleiche Zeilenhöhe wie die Links daneben */
+button.text-btn{line-height:inherit}
+/* Mobil */
+@media(max-width:760px){
+ .product.concept>.model-image{aspect-ratio:4/3}
+ .story-body section>p,.story-body .ticks li{line-height:1.64}
+ .finder .rg-end{align-items:flex-start;text-align:left}
+ .finder .rg-end .button{align-self:stretch}
+ .finder .rg-end .text-btn{justify-content:flex-start}
+}
+/* Produktfinder: Frage und Antworten kommen ruhig herein */
+@keyframes f2-in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:no-preference){
+ .quiz #question,.quiz .answers{animation:f2-in .22s cubic-bezier(.17,.72,.21,1) both}
+ .quiz .answers{animation-delay:.05s}
+}
+/* Reisemodelle: Bild bleibt wie die Tropenstrahl-Galerie stehen, wenn rechts ein Aufklapper aufgeht */
+@media(min-width:761px){.product.concept>.model-image{position:sticky;top:calc(var(--header) + 22px)}}
