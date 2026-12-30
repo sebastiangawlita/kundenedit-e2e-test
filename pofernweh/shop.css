@@ -953,3 +953,9 @@ html:has(.stick.on){scroll-padding-bottom:130px}
 @media(max-width:309px){.wrap{overflow-wrap:anywhere}}
 .week>section[id]{scroll-margin-top:18px}
 [data-ohne-link][hidden]{display:none!important}
+/* Runde 8 Technik */
+.stick .button{flex:0 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.15}
+.stick-name{flex:none}
+@media(max-width:640px){.stick .button{max-width:56vw}.stick-name{flex:initial}}
+@media(max-width:360px){.stick .button{max-width:50vw}}
+html:has(.stick.on){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}

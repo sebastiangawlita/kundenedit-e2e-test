@@ -29,9 +29,10 @@ for(const [id] of mitLink){
   let stelle='';
   const block=t.slice(t.indexOf('<main')).split(/<(?=a |article|li|details|tr|section|p[ >])/).some(c=>{
    if(/class="[^"]*b-read/.test(c.slice(0,80)))return false;
-   const x=c.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-   const hit=(x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&/Entw[uü]rf|in Planung|noch offen|noch nicht fest|zum Anbieter folg|schon zu kaufen/.test(x);
-   if(hit)stelle=x.trim().slice(0,120);
+   const x=c.replace(/^[^<>]*>/,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+   const w=[...x.matchAll(/Entw[uü]rf|in Planung|noch offen|noch nicht fest|zum Anbieter folg|schon zu kaufen/g)];
+   const hit=(x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&w.length>0;
+   if(hit){const n=x.indexOf(name),i=n<0?w[0].index:w.map(m=>m.index).sort((p,q)=>Math.abs(p-n)-Math.abs(q-n))[0];stelle=x.slice(Math.max(0,i-80),i+40).trim()}
    return hit;
   });
   if(re.test(t)||zusatz[id]?.test(t)||block)offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf'+(stelle?' („'+stelle+' …“)':''));
