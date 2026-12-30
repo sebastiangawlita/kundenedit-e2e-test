@@ -3,7 +3,6 @@ const $ = s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
 const panel=$('#panel'), pane=$('#pane'), galleryVideo=$('#gallery-video'), photo=$('#photo');
 const models=JSON.parse($('#catalog').textContent);
-const current=models.findIndex(m=>m.id===document.body.dataset.model);
 let selected=0,mediaIndex=0,answers=[],step=0,clip=false;
 const pictures=[
  ['schraeg','Schrägansicht','Tropenstrahl mit Wassertank und einem locker gebogenen Spiralschlauch','tropenstrahl-schraeg-loop'],
@@ -148,7 +147,7 @@ function gallerySelect(index,announce=true){
  loopLabel();if(announce)note(pictures[selected][1]+' ausgewählt');
 }
 if(galleryVideo){
-$('#thumbs').innerHTML=pictures.map((p,i)=>'<button data-act="thumb" class="'+(wide(i)?'landscape-thumb':upright(i)?'portrait-thumb':'square-thumb')+'" data-i="'+i+'" aria-label="'+p[1]+'"><img alt="" width="200" height="200" src="'+assets+p[0]+'-thumb.webp" loading="lazy"></button>').join('');
+$('#thumbs').innerHTML=pictures.map((p,i)=>'<button data-act="thumb" class="'+(wide(i)?'landscape-thumb':upright(i)?'portrait-thumb':'square-thumb')+'" data-i="'+i+'" aria-label="'+p[1]+'"><img alt="" width="'+(wide(i)?324:upright(i)?216:200)+'" height="'+(wide(i)?216:upright(i)?324:200)+'" src="'+assets+p[0]+'-thumb.webp" loading="lazy"></button>').join('');
 gallerySelect(0,false);
 }
 function galleryPlay(){
