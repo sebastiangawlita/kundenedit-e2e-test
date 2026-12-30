@@ -395,3 +395,8 @@ body{min-height:100dvh;display:flex;flex-direction:column}main{flex:1 0 auto}
 .offer{grid-template-columns:minmax(0,1fr)}.offer .button{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 #question:focus{outline:none}
 @media(min-width:761px) and (max-width:1100px){.hero .pitch p.hero-note,.hero p.hero-note{max-width:26ch}}
+/* Runde 5 */
+@media(min-width:761px) and (max-width:1060px){.article-card .art{flex:none}}
+@media(max-width:760px){.compare td .partner-link{display:inline-block;min-height:0;padding-block:10px}}
+.hero-note a{white-space:nowrap}
+.compare-table .cta-row td{vertical-align:bottom}

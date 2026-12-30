@@ -10,11 +10,12 @@ const offen=[];
 for(const f of ['impressum/index.html','datenschutz/index.html','partnerlinks/index.html'])if(read(f).includes('class="todo"'))offen.push(f+': Platzhalter in gelben Klammern ausfüllen');
 const w={};
 try{new Function('window',read('partner.js'))(w)}catch(e){offen.push('partner.js: Syntaxfehler, bitte prüfen ('+e.message+')')}
-const mitLink=Object.entries(w.PF_PARTNER||{}).filter(([,p])=>/^https:\/\//.test(p?.url||''));
+const https=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
+const mitLink=Object.entries(w.PF_PARTNER||{}).filter(([,p])=>https(p?.url));
 if(!offen.some(o=>o.startsWith('partner.js'))&&!mitLink.length)offen.push('partner.js: noch kein Partnerlink eingetragen');
 // Ein Modell mit Partnerlink darf nirgends mehr als Entwurf beschrieben sein.
 const alle=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets','reisevorschau'].includes(e.name)?[]:e.isDirectory()?alle(path.join(d,e.name)):e.name==='index.html'?[path.join(d,e.name)]:[]);
-const zusatz={tropenstrahl:/Aufhängung ist ein Entwurf|Den Entwurf im Bad/,reisewelle:/Fürs Handgepäck gedacht, Maße noch offen/,handwelle:/Im Gepäck, Maße noch offen/};
+const zusatz={tropenstrahl:/Aufhängung ist ein Entwurf|Den Entwurf im Bad/,reisewelle:/Fürs Handgepäck gedacht, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh/,handwelle:/Im Gepäck, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh|Handwelle ist als [^.<]*gedacht/};
 for(const [id] of mitLink){
  if(!fs.existsSync(path.join(root,'produkte',id,'index.html'))){offen.push("partner.js: unbekanntes Modell '"+id+"'");continue}
  const name=id[0].toUpperCase()+id.slice(1);
@@ -23,6 +24,7 @@ for(const [id] of mitLink){
  if(/Entwurf|noch offen|noch erprobt|noch nicht festgelegt/.test(eigene))offen.push('produkte/'+id+'/: Seite nennt das Modell noch Entwurf, obwohl ein Partnerlink eingetragen ist');
  for(const f of alle(root)){const t=fs.readFileSync(f,'utf8');if(re.test(t)||zusatz[id]?.test(t))offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf');}
 }
+if(mitLink.length)for(const f of alle(root))if(/PoFernweh-Entwürfe|Modelle sind Entwürfe/.test(fs.readFileSync(f,'utf8')))offen.push(path.relative(root,f)+': nennt alle Modelle noch Entwürfe');
 if(offen.length){console.error('Noch nicht bereit für den Livegang:\n- '+offen.join('\n- '));process.exit(1)}
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets'].includes(e.name)?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 const urls=[];
