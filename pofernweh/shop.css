@@ -959,3 +959,4 @@ html:has(.stick.on){scroll-padding-bottom:130px}
 @media(max-width:640px){.stick .button{max-width:56vw}.stick-name{flex:initial}}
 @media(max-width:360px){.stick .button{max-width:50vw}}
 html:has(.stick.on){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}
+.toc a{display:block}
