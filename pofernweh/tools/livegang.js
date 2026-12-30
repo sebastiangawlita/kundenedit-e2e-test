@@ -16,7 +16,7 @@ if(!offen.some(o=>o.startsWith('partner.js'))&&!mitLink.length)offen.push('partn
 // Ein Modell mit Partnerlink darf nirgends mehr als Entwurf beschrieben sein.
 const alle=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets','reisevorschau'].includes(e.name)?[]:e.isDirectory()?alle(path.join(d,e.name)):e.name==='index.html'?[path.join(d,e.name)]:[]);
 const zusatz={tropenstrahl:/Aufhängung[^.<]{0,40}Entwurf|Den Entwurf im Bad|haben wir ihn noch nicht getestet/,reisewelle:/Fürs Handgepäck gedacht, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh/,handwelle:/Im Gepäck, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh|Handwelle ist als [^.<]*gedacht/};
-const kurz=(x,i)=>{const a=Math.max(0,i-80),b=Math.min(x.length,i+60);let s=x.slice(a,b);if(a>0)s='… '+s.replace(/^\S*\s+/,'');if(b<x.length)s=s.replace(/\s+\S*$/,'')+' …';return s.trim()};
+const kurz=(x,i,j=i)=>{if(Math.abs(j-i)>160)j=i;const a=Math.max(0,Math.min(i,j)-80),b=Math.min(x.length,Math.max(i,j)+60);let s=x.slice(a,b);if(a>0)s='… '+s.replace(/^\S*\s+/,'');if(b<x.length)s=s.replace(/\s+\S*$/,'')+' …';return s.trim()};
 const umfeld=(t,m)=>{const a=Math.max(t.lastIndexOf('>',m.index),t.lastIndexOf('"',m.index))+1,e=t.slice(m.index+m[0].length).search(/[<"]/),b=e<0?t.length:m.index+m[0].length+e;
  const wo=/alt="$/.test(t.slice(0,a))?'Bildbeschreibung: ':/content="$/.test(t.slice(0,a))?'Seitenbeschreibung im Kopf: ':'';
  return wo+kurz(t.slice(a,b).replace(/\s+/g,' '),m.index-a)};
@@ -31,18 +31,15 @@ for(const [id] of mitLink){
  for(const f of alle(root)){
   const t=fs.readFileSync(f,'utf8');
   // Jeder Textblock (Karte, Frage, Listenpunkt, Zeile), der das Modell nennt und noch von Entwurf oder offenen Daten spricht.
-  let stelle='';
-  const block=t.slice(t.indexOf('<main')).split(/<(?=a |article|li|details|tr|section|p[ >])/).some(c=>{
-   if(/class="[^"]*b-read/.test(c.slice(0,80)))return false;
+  const stellen=[];
+  t.slice(t.indexOf('<main')).split(/<(?=a |article|li|details|tr|section|p[ >])/).forEach(c=>{
+   if(/class="[^"]*b-read/.test(c.slice(0,80)))return;
    const x=c.replace(/^[^<>]*>/,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
    const w=[...x.matchAll(/Entw[uü]rf|in Planung|noch offen|noch nicht fest|zum Anbieter folg|schon zu kaufen/g)];
-   const hit=(x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&w.length>0;
-   if(hit){const n=x.indexOf(name),i=n<0?w[0].index:w.map(m=>m.index).sort((p,q)=>Math.abs(p-n)-Math.abs(q-n))[0];stelle=kurz(x,i)}
-   return hit;
+   if((x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&w.length){const n=x.indexOf(name),i=n<0?w[0].index:w.map(m=>m.index).sort((p,q)=>Math.abs(p-n)-Math.abs(q-n))[0];stellen.push(kurz(x,i,n<0?i:n))}
   });
-  const m=re.exec(t)||zusatz[id]?.exec(t);
-  if(!stelle&&m)stelle=umfeld(t,m);
-  if(m||block)offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf'+(stelle?' („'+stelle+'“)':''));
+  for(const r of [re,zusatz[id]]){const m=r?.exec(t);if(m&&!stellen.some(s=>s.includes(m[0])))stellen.push(umfeld(t,m))}
+  for(const st of new Set(stellen))offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf („'+st+'“)');
  }
 }
 if(mitLink.length)for(const f of alle(root)){const t=fs.readFileSync(f,'utf8'),m=/drei (PoFernweh-E|Produkte)ntwürfe|(drei|[Aa]lle|[Bb]eide)[^.<"]{0,25}Modelle sind (noch )?Entwürfe/.exec(t);if(m)offen.push(path.relative(root,f)+': nennt alle Modelle noch Entwürfe („'+umfeld(t,m)+'“)')}

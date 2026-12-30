@@ -961,3 +961,5 @@ html:has(.stick.on){scroll-padding-bottom:130px}
 html:has(.stick.on){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}
 .toc a{display:block}
 html:has(.stick){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}
+/* Runde 10 */
+.wrap table td,.wrap table th{hyphens:manual}
