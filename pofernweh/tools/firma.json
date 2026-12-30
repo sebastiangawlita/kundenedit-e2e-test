@@ -1,0 +1,16 @@
+{
+ "_hinweis": "Vor dem Livegang ausfüllen. Ein Minus (-) bei register, ust_id, eu_vertreter und dsa_vertreter heißt: trifft nicht zu, die Zeile entfällt. Achtung: Das Repository ist öffentlich.",
+ "firma": "",
+ "anschrift": "",
+ "vertreter": "",
+ "email": "",
+ "telefon": "",
+ "register": "",
+ "ust_id": "",
+ "verantwortlich": "",
+ "eu_vertreter": "",
+ "dsa_vertreter": "",
+ "datenbank": "",
+ "bestellsystem": "",
+ "rechtstexte_geprueft": "nein"
+}

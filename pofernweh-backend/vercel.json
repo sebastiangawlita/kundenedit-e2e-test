@@ -1,0 +1,7 @@
+{
+  "buildCommand": "node scripts/migrate.js",
+  "outputDirectory": "public",
+  "regions": ["fra1"],
+  "functions": { "api/index.js": { "maxDuration": 20 } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}
