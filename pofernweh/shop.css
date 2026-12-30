@@ -960,3 +960,4 @@ html:has(.stick.on){scroll-padding-bottom:130px}
 @media(max-width:360px){.stick .button{max-width:50vw}}
 html:has(.stick.on){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}
 .toc a{display:block}
+html:has(.stick){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}

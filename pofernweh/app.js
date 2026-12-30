@@ -124,7 +124,7 @@ function finder(){
    ' Plane den Wasservorrat bis zum nächsten Waschbecken mit ein.'
   ][answers[1]]:'';
   if(k===2&&pfDemo){
-    return dialog('Deine Empfehlung','<div class="result"><img alt="" src="/assets/finder.svg"><p class="eyebrow">Reisebeispiel · Handdruck</p><h3>Bidetlity für unterwegs</h3><p>Du brauchst kein Ladekabel. Die Flasche wiegt 140 g und fasst rund 450 ml. Mit der Hand steuerst du den Druck.'+extra+'</p></div><a class="button coral" data-pf-demo-link href="/reisevorschau/#bidetlity">Bidetlity im Ratgeber</a><a class="text-btn under" href="/vergleich/">Alle Bauarten vergleichen</a><button class="text-btn under" data-act="finder">Noch einmal starten</button>','quiz');
+    return dialog('Deine Empfehlung','<div class="result"><img alt="" src="/assets/finder.svg"><p class="eyebrow">Reisebeispiel · Handdruck</p><h3>Bidetlity für unterwegs</h3><p>Du brauchst kein Ladekabel. Die Flasche wiegt 140 g und fasst rund 450 ml. Mit der Hand steuerst du den Druck.'+extra+'</p></div><a class="button coral" data-pf-demo-link href="/reisevorschau/#bidetlity">Bidetlity im Ratgeber</a><a class="text-btn under" href="/vergleich/">Alle Bauarten vergleichen</a><button class="text-btn under" data-act="prevQ">Zurück</button><button class="text-btn under" data-act="finder">Noch einmal starten</button>','quiz');
   }
   return dialog('Deine Empfehlung' ,'<div class="result"><img alt="" src="'+model.image+'"><p class="eyebrow">'+model.type+'</p><h3>'+model.name+'</h3><p>'+options[k][1]+extra+'</p></div>'+(offerButton(model.id)?'<div class="offer">'+offer(model.id)+'</div><a class="text-btn under" href="/produkte/'+model.id+'/">Alle Details: '+model.name+'</a>':'<a class="button coral" href="/produkte/'+model.id+'/">'+model.name+' ansehen</a>')+(outside?'<a class="text-btn under" href="/ratgeber/po-dusche-camping/">Zum Camping-Guide</a>':'')+'<button class="text-btn under" data-act="prevQ">Zurück</button><button class="text-btn under" data-act="finder">Noch einmal starten</button>','quiz');
  }
@@ -328,7 +328,7 @@ function share(){
   const nearEnd=foot.getBoundingClientRect().top<h-40;
   up.classList.toggle('on',y>h*1.4&&!nearEnd);
   if(bar){const r=story.getBoundingClientRect();bar.style.setProperty('--read',Math.min(1,Math.max(0,(h*.6-r.top)/r.height)).toFixed(3))}
-  if(stick){const on=product.getBoundingClientRect().bottom<0&&!nearEnd;if(on!==stick.classList.contains('on')){stick.classList.toggle('on',on);stick.inert=!on}if(on)document.documentElement.style.setProperty('--stick-h',stick.offsetHeight+'px')}
+  if(stick){const on=product.getBoundingClientRect().bottom<0&&!nearEnd;if(on!==stick.classList.contains('on')){stick.classList.toggle('on',on);stick.inert=!on}if(stick.offsetHeight)document.documentElement.style.setProperty('--stick-h',stick.offsetHeight+'px')}
  };
  addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(paint)}},{passive:true});
  addEventListener('resize',paint);paint();
