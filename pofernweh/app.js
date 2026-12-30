@@ -44,7 +44,7 @@ function offer(id){
  return (price?'<div class="price">'+price+'</div>':'')+(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+btn+'<p class="small ad-note">'+(p.provision===false?'Direktlink zum Anbieter. Du kaufst dort, nicht bei PoFernweh.':'Kaufst du über diesen Link, erhalten wir eine Provision. Der Preis bleibt für dich gleich. <a href="/partnerlinks/">Mehr dazu</a>')+'</p>';
 }
 $$('[data-offer]').forEach(el=>{el.innerHTML=offer(el.dataset.offer)});
-$$('[data-offer-price]').forEach(el=>{const p=partner[el.dataset.offerPrice]||{};if(p.preis&&link(el.dataset.offerPrice))el.textContent=p.preis+(p.stand?' (Stand '+p.stand+')':'')});
+$$('[data-offer-price]').forEach(el=>{const id=el.dataset.offerPrice,p=partner[id]||{};if(!link(id))return;el.textContent=p.preis?p.preis+(p.stand?' (Stand '+p.stand+')':''):'beim Anbieter'});
 $$('[data-offer-cta]').forEach(el=>{const b=offerButton(el.dataset.offerCta,true);if(b)el.innerHTML=((partner[el.dataset.offerCta]||{}).provision===false?'':'<span class="ad-tag">Anzeige</span>')+b;el.innerHTML='<span class="cta-cell">'+el.innerHTML+'</span>'});
 try{localStorage.removeItem('pofernweh-demo-2');localStorage.removeItem('pofernweh-demo-1')}catch{}
 function note(text){$('#announce').textContent=text}
