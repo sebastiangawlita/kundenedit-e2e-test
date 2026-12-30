@@ -493,7 +493,7 @@ footer.fx .end{position:relative;z-index:1;margin-top:0;flex-wrap:wrap;gap:8px 2
 .story-body .cta-box h2{font-size:clamp(1.6rem,2.4vw,2.3rem);margin:0 0 6px;color:var(--cream)}.cta-box p{margin:0}.cta-box .eyebrow{margin-bottom:10px}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
 .share .text-btn{margin:0;display:inline-block}
-.progress{position:fixed;left:0;right:0;top:0;height:4px;z-index:30;background:var(--coral);transform-origin:0 50%;transform:scaleX(var(--read,0));pointer-events:none}
+.readbar{position:fixed;left:0;right:0;top:0;height:4px;z-index:30;background:var(--coral);transform-origin:0 50%;transform:scaleX(var(--read,0));pointer-events:none}
 /* ===== Ausbau: Kaufleiste und Nach-oben ===== */
 .stick{position:fixed;left:0;right:0;bottom:0;z-index:18;background:var(--cream);border-top:2px solid var(--ink);box-shadow:0 -14px 30px -22px #042126a6;padding:10px 0 calc(10px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .38s cubic-bezier(.17,.72,.21,1),visibility 0s .38s}
 .stick.on{transform:none;visibility:visible;transition-delay:0s}
@@ -941,3 +941,14 @@ footer.fx.no-cta{padding-top:8px}
  .model-grid.solo .model-card>.text-btn{grid-row:6;margin-top:0;justify-self:start}
 }
 @media(min-width:901px){.a-side-top:not(:has(.a-here))>div:after{content:"";display:block;height:calc(1.12rem + 18px)}}
+/* Runde 7 Technik */
+@media(max-width:760px),(max-height:700px){.hero .pitch{animation:none}}
+.stick .button{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:360px){.stick-name b{font-size:1rem}.stick .button{max-width:50vw}}
+.stick.on~.totop{bottom:calc(var(--stick-h,74px) + 14px)}
+@media(max-width:640px){.stick.on~.totop{bottom:calc(var(--stick-h,94px) + 14px)}}
+.story-body section{scroll-margin-top:20px}.week>section[id]{scroll-margin-top:0}
+html:has(.stick.on){scroll-padding-bottom:130px}
+.f-up{min-height:44px}
+@media(max-width:309px){.wrap{overflow-wrap:anywhere}}
+.week>section[id]{scroll-margin-top:18px}

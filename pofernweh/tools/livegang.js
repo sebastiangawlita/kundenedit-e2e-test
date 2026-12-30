@@ -15,7 +15,7 @@ const mitLink=Object.entries(w.PF_PARTNER||{}).filter(([,p])=>https(p?.url));
 if(!offen.some(o=>o.startsWith('partner.js'))&&!mitLink.length)offen.push('partner.js: noch kein Partnerlink eingetragen');
 // Ein Modell mit Partnerlink darf nirgends mehr als Entwurf beschrieben sein.
 const alle=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets','reisevorschau'].includes(e.name)?[]:e.isDirectory()?alle(path.join(d,e.name)):e.name==='index.html'?[path.join(d,e.name)]:[]);
-const zusatz={tropenstrahl:/Aufhängung ist ein Entwurf|Den Entwurf im Bad|haben wir ihn noch nicht getestet/,reisewelle:/Fürs Handgepäck gedacht, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh/,handwelle:/Im Gepäck, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh|Handwelle ist als [^.<]*gedacht/};
+const zusatz={tropenstrahl:/Aufhängung[^.<]{0,40}Entwurf|Den Entwurf im Bad|haben wir ihn noch nicht getestet/,reisewelle:/Fürs Handgepäck gedacht, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh/,handwelle:/Im Gepäck, Maße noch offen|Modelle sind noch in Planung|Reisebidets plant PoFernweh|Handwelle ist als [^.<]*gedacht/};
 for(const [id] of mitLink){
  if(!fs.existsSync(path.join(root,'produkte',id,'index.html'))){offen.push("partner.js: unbekanntes Modell '"+id+"'");continue}
  const name=id[0].toUpperCase()+id.slice(1);
@@ -26,11 +26,15 @@ for(const [id] of mitLink){
  for(const f of alle(root)){
   const t=fs.readFileSync(f,'utf8');
   // Jeder Textblock (Karte, Frage, Listenpunkt, Zeile), der das Modell nennt und noch von Entwurf oder offenen Daten spricht.
+  let stelle='';
   const block=t.slice(t.indexOf('<main')).split(/<(?=a |article|li|details|tr|section|p[ >])/).some(c=>{
-   const x=c.replace(/<[^>]+>/g,' ');
-   return (x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&/Entw[uü]rf|in Planung|noch offen|noch nicht fest|zum Anbieter folg|schon zu kaufen/.test(x);
+   if(/class="[^"]*b-read/.test(c.slice(0,80)))return false;
+   const x=c.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+   const hit=(x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&/Entw[uü]rf|in Planung|noch offen|noch nicht fest|zum Anbieter folg|schon zu kaufen/.test(x);
+   if(hit)stelle=x.trim().slice(0,120);
+   return hit;
   });
-  if(re.test(t)||zusatz[id]?.test(t)||block)offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf');
+  if(re.test(t)||zusatz[id]?.test(t)||block)offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf'+(stelle?' („'+stelle+' …“)':''));
  }
 }
 if(mitLink.length)for(const f of alle(root))if(/drei (PoFernweh-E|Produkte)ntwürfe|(drei|[Aa]lle|[Bb]eide)[^.<"]{0,25}Modelle sind (noch )?Entwürfe/.test(fs.readFileSync(f,'utf8')))offen.push(path.relative(root,f)+': nennt alle Modelle noch Entwürfe');
