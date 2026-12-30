@@ -24,7 +24,7 @@ const upright=i=>pictures[i][0]==='bad-haengt';
 const wide=i=>Boolean(captions[pictures[i][0]]);
 const assets='/assets/product/';
 const poster=i=>assets+pictures[i][0]+'.webp';
-const movie=i=>assets+pictures[i][3]+((galleryVideo||document.createElement('video')).canPlayType('video/webm; codecs="vp9"')?'.webm':'.mp4');
+const movie=i=>assets+pictures[i][3]+((galleryVideo||document.createElement('video')).canPlayType('video/mp4; codecs="avc1.640028"')?'.mp4':'.webm');
 const wrapIdx=n=>(n+pictures.length)%pictures.length;
 const partner=window.PF_PARTNER||{};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -36,17 +36,17 @@ function offerPrice(id){
 function offerButton(id,small=false){
  const p=partner[id]||{},url=link(id);
  if(!url)return '';
- return '<a class="'+(small?'text-btn':'button coral')+' partner-link" href="'+esc(url)+'" target="_blank" rel="'+(p.provision===false?'':'sponsored ')+'nofollow noopener">Zum Anbieter'+(p.anbieter&&!small?' '+esc(p.anbieter):'')+'<span class="sr"> (öffnet in neuem Tab)</span></a>';
+ return '<a class="'+(small?'text-btn':'button coral')+' partner-link" href="'+esc(url)+'" target="_blank" rel="'+(p.provision===false?'':'sponsored ')+'nofollow noopener">'+(p.anbieter?'Bei '+esc(p.anbieter)+' ansehen':'Zum Anbieter')+'<span class="sr"> (öffnet in neuem Tab)</span></a>';
 }
 function offer(id){
  const p=partner[id]||{},btn=offerButton(id);
  if(!btn)return '<p class="offer-wait">Der Link zum Anbieter folgt.</p>';
  const price=offerPrice(id);
- return (price?'<div class="price">'+price+'</div>':'')+btn+'<p class="small ad-note">'+(p.provision===false?'Direktlink zum Anbieter. Du kaufst dort, nicht bei PoFernweh.':'Anzeige · Kaufst du über diesen Link, erhalten wir eine Provision. Der Preis bleibt für dich gleich. <a href="/partnerlinks/">Mehr dazu</a>')+'</p>';
+ return (price?'<div class="price">'+price+'</div>':'')+(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+btn+'<p class="small ad-note">'+(p.provision===false?'Direktlink zum Anbieter. Du kaufst dort, nicht bei PoFernweh.':'Kaufst du über diesen Link, erhalten wir eine Provision. Der Preis bleibt für dich gleich. <a href="/partnerlinks/">Mehr dazu</a>')+'</p>';
 }
 $$('[data-offer]').forEach(el=>{el.innerHTML=offer(el.dataset.offer)});
 $$('[data-offer-price]').forEach(el=>{const p=partner[el.dataset.offerPrice]||{};if(p.preis&&link(el.dataset.offerPrice))el.textContent=p.preis+(p.stand?' (Stand '+p.stand+')':'')});
-$$('[data-offer-cta]').forEach(el=>{const b=offerButton(el.dataset.offerCta,true);if(b)el.innerHTML=b+'<span class="ad-tag">Anzeige</span>'});
+$$('[data-offer-cta]').forEach(el=>{const b=offerButton(el.dataset.offerCta,true);if(b)el.innerHTML=((partner[el.dataset.offerCta]||{}).provision===false?'':'<span class="ad-tag">Anzeige</span>')+b});
 try{localStorage.removeItem('pofernweh-demo-2');localStorage.removeItem('pofernweh-demo-1')}catch{}
 function note(text){$('#announce').textContent=text}
 function close(){if(panel.open)panel.close()}
@@ -74,7 +74,7 @@ const quiz=[
  ['Wo willst du die Po-Dusche nutzen?',['Meistens zu Hause','Meistens auf Reisen','Zu Hause und unterwegs','Im Camper oder auf dem Zeltplatz','Beim Wandern mit Rucksack']],
  ['Wie viel Platz hast du dafür?',['Neben dem WC ist Platz für einen Tank.','Sie muss in meinen Kulturbeutel passen.']],
  ['Wie möchtest du den Strahl auslösen?',['Mit einer Akkupumpe','Von Hand, ganz ohne Aufladen','Beides ist für mich okay.']],
- ['Was ist dir besonders wichtig?',['Möglichst selten nachfüllen','Wenig Gewicht im Gepäck','Nur die Brause in der Hand, kein Tank']]
+ ['Was ist dir besonders wichtig?',['Viel Wasser auf Vorrat','Wenig Gewicht im Gepäck','Nur die Brause in der Hand, kein Tank']]
 ];
 function suggest(picks){
  const [place,space,pump,priority]=picks;
@@ -103,7 +103,7 @@ function finder(){
  if(step===4){
   const k=suggest(answers);
   const options=[
-   ['Tropenstrahl','Du hast Platz für einen separaten Tank. So bleiben die 2,3 Liter neben dem WC und du hältst nur die Brause in der Hand.'+(answers[0]===2?' Für kurze Reisen lohnt sich zusätzlich der Blick auf ein Reisebidet.':'')+(answers[2]===1?' Ganz ohne Aufladen gibt es bei uns nur die Quetschflasche. Sie fasst aber deutlich weniger Wasser.':'')],
+   ['Tropenstrahl','Du hast Platz für einen separaten Tank. So bleiben die 2,3 Liter neben dem WC und du hältst nur die Brause in der Hand.'+(answers[0]===2?' Für kurze Reisen lohnt sich zusätzlich der Blick auf ein Reisebidet.':'')+(answers[2]===1?' Ganz ohne Aufladen kommt nur die Quetschflasche aus. Sie fasst aber deutlich weniger Wasser.':'')],
    ['Akku-Reisebidet','Ein kompakter Tank direkt am Griff spart Platz unterwegs. Die Pumpe übernimmt den Druck. Dafür hältst du das Wasser mit in der Hand und füllst öfter nach.'],
    ['Quetschflasche','Ein Modell zum Zusammendrücken ist leicht und kommt ohne Strom aus. Den Wasserdruck bestimmst du mit der Hand. Dafür ist der Vorrat kleiner als bei einem separaten Tank.']
   ];
@@ -176,15 +176,15 @@ function media(film,index,individual=false,focus='.close'){
   const setControl=()=>{if($('#player')!==player)return;const paused=player.paused;$('.player-toggle').innerHTML=icon(paused?'play':'pause');$('.player-toggle').setAttribute('aria-label',paused?'Abspielen':'Pausieren')};
   player.addEventListener('timeupdate',()=>{if(player===$('#player')&&player.duration)$('.movie-jump [aria-current="true"]').style.setProperty('--progress',player.currentTime/player.duration*100+'%')});
   player.onplay=setControl;player.onpause=setControl;
-  player.onended=()=>{if($('#player')===player&&panel.open){if(individual){player.currentTime=0;player.play().catch(setControl)}else if(i===pictures.length-1){setControl()}else media(true,i+1)}};
+  player.onended=()=>{if($('#player')===player&&panel.open){if(individual){player.currentTime=0;player.play().catch(setControl)}else if(i===pictures.length-1){setControl()}else media(true,i+1,false,'.player-toggle')}};
   player.onerror=()=>{if($('#player')===player){$('.stage').insertAdjacentHTML('beforeend','<p class="video-err">Video nicht verfügbar. <button data-act="showPhoto" class="text-btn">Foto anzeigen</button></p>');setControl()}};
   player.play().catch(setControl);
  }
 }
 function mediaPlay(){
  const v=$('#player');
- if(!v)return media(true,mediaIndex,true);
- if(v.ended)return media(true,0);
+ if(!v)return media(true,mediaIndex,true,'.player-toggle');
+ if(v.ended)return media(true,0,false,'.player-toggle');
  if(!v.paused)v.pause();else v.play().catch(()=>{});
 }
 let activePart=-1;

@@ -371,3 +371,11 @@ footer .brand{flex-shrink:0}footer nav{min-width:0}
 .hero :focus-visible,.finder :focus-visible,.pf-banner :focus-visible{outline-color:var(--coral)}
 @media(max-height:500px){.media{min-width:0;width:min(720px,94vw)}.media .stage img,.media .stage video{max-height:calc(92dvh - 150px);width:auto;margin-inline:auto;display:block}}
 @media(max-width:760px){.round{min-width:44px;min-height:44px}}
+
+/* Runde 2 */
+.quiz .text-btn.under{display:flex;width:fit-content;margin:16px 0 0}
+.offer>.ad-tag{margin:0 0 -6px}.ad-tag{font-size:.8rem;font-weight:700;opacity:1}
+.legal a.button{text-decoration:none;margin:22px 0 14px}
+.story-body ol.numbered{list-style:decimal;padding-left:1.4em;margin:16px 0}.story-body ol.numbered li::marker{font-weight:700;color:var(--deep)}.story-body ol.numbered li{margin-bottom:10px;padding-left:4px}
+@media(max-width:760px){.quiz .text-btn.under{margin-inline:auto}}
+@media(max-height:500px){.media:not(.panorama):not(.portrait) .stage{aspect-ratio:auto}}

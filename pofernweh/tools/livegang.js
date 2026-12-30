@@ -8,7 +8,8 @@ if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)){console.error('Bitte die
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const offen=[];
 for(const f of ['impressum/index.html','datenschutz/index.html','partnerlinks/index.html'])if(read(f).includes('class="todo"'))offen.push(f+': Platzhalter in gelben Klammern ausfüllen');
-if(!/url:\s*'https:\/\//.test(read('partner.js')))offen.push('partner.js: noch kein Partnerlink eingetragen');
+{const w={};try{new Function('window',read('partner.js'))(w)}catch{}
+if(!Object.values(w.PF_PARTNER||{}).some(p=>/^https:\/\//.test(p?.url||'')))offen.push('partner.js: noch kein Partnerlink eingetragen')}
 if(offen.length){console.error('Noch nicht bereit für den Livegang:\n- '+offen.join('\n- '));process.exit(1)}
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets'].includes(e.name)?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 const urls=[];
@@ -18,9 +19,10 @@ for(const f of walk(root).filter(f=>f.endsWith('index.html'))){
  let s=fs.readFileSync(f,'utf8');const url=domain+rel;
  s=s.replace(/<title>Vorschau · /,'<title>').replace('content="noindex,nofollow,noarchive"','content="index,follow"');
  s=s.replace(/<div class="pf-banner">/,'<div class="pf-banner" hidden>');
- s=s.replace('content="/assets/teilen.jpg"','content="'+domain+'/assets/teilen.jpg"');
- if(!s.includes('rel="canonical"'))s=s.replace('<link rel="icon"','<link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"><link rel="icon"');
- if(!s.includes('application/ld+json')){
+ s=s.replace(/content="[^"]*\/assets\/teilen\.jpg"/,'content="'+domain+'/assets/teilen.jpg"');
+ s=s.replace(/<link rel="canonical"[^>]*><meta property="og:url"[^>]*>/,'').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/,'');
+ s=s.replace('<link rel="icon"','<link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"><link rel="icon"');
+ {
   const crumb=s.match(/<nav class="wrap crumb"[^>]*>([\s\S]*?)<\/nav>/);
   const ld=[];
   if(crumb){const items=[...crumb[1].matchAll(/<a href="([^"]*)">([^<]*)<\/a>|<span aria-current="page">([^<]*)<\/span>/g)].map((m,i)=>({'@type':'ListItem',position:i+1,name:m[2]||m[3],item:domain+(m[1]||rel)}));ld.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items})}
@@ -33,6 +35,7 @@ for(const f of walk(root).filter(f=>f.endsWith('index.html'))){
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(u=>' <url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n');
 fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\nDisallow: /reisevorschau/\n\nSitemap: '+domain+'/sitemap.xml\n');
 const v=JSON.parse(read('vercel.json'));v.headers[0].headers=v.headers[0].headers.filter(h=>h.key!=='X-Robots-Tag');
-v.headers.push({source:'/reisevorschau/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]});
+if(!v.headers.some(h=>h.source==='/reisevorschau/(.*)'))v.headers.push({source:'/reisevorschau/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]});
 fs.writeFileSync(path.join(root,'vercel.json'),JSON.stringify(v,null,1)+'\n');
+{const f=path.join(root,'404.html');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/<div class="pf-banner">/,'<div class="pf-banner" hidden>'))}
 console.log('Livebetrieb eingeschaltet für '+domain+': '+urls.length+' Seiten in der Sitemap.');
