@@ -6,6 +6,8 @@ Eigenes Projekt neben der Website (`pofernweh/`). Node.js und PostgreSQL, ohne F
 - **Verwaltung (ihr):** Umsatz und Provision, Bestellungen, Kunden, Partner mit Logins, Produktfreigabe, Nachweise, Monatsabrechnung mit Gutschrift und Storno, Nachrichten, Protokoll.
 - **Partnerbereich:** jeder Partner sieht nur seine eigenen Umsätze, Bestellungen, Kunden, Produkte und Rechnungen.
 - **Bestellseite** `/bestellen/<kennung>`: Verkäufer ist der Partner. **Ab Werk geschlossen.** Sie öffnet nur über Einstellungen und erst, wenn Firmendaten, Rechtstexte und E-Mail-Versand da sind.
+- **Widerrufsformular** `/widerruf`: immer offen. Bestätigt dem Kunden sofort den Eingang und benachrichtigt den Partner. Passen Bestellnummer und E-Mail nicht zusammen, landet der Widerruf nur bei euch unter „Widerrufe“.
+- **Löschfrist:** Die Übersicht meldet Bestellungen, deren Kundendaten nach drei vollen Jahren gelöscht werden müssen. Löschen klickt ihr selbst.
 
 ## Online stellen (Vercel)
 1. Neues, eigenes Vercel-Projekt anlegen, nicht das der Website. Root Directory: `pofernweh-backend`.

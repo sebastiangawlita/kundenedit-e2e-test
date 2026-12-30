@@ -10,9 +10,10 @@ import partner from './seiten/partner.js';
 import rechnungen from './seiten/rechnungen.js';
 import verwaltung from './seiten/verwaltung.js';
 import shop from './seiten/shop.js';
+import widerruf from './seiten/widerruf.js';
 
 // Route: [Methode, Pfad mit :id, wer, Funktion]. wer: 'alle', 'halb' (Passwort ja, Code fehlt), 'nutzer', 'admin', 'partner'
-const routen = [zugang, uebersicht, bestellungen, produkte, partner, rechnungen, verwaltung, shop].flat().map(([methode, pfad, wer, fn]) => {
+const routen = [zugang, uebersicht, bestellungen, produkte, partner, rechnungen, verwaltung, shop, widerruf].flat().map(([methode, pfad, wer, fn]) => {
   if (!['alle', 'halb', 'nutzer', 'admin', 'partner'].includes(wer)) throw new Error('Unbekannte Berechtigung bei ' + pfad);
   return { methode, wer, fn, zahlen: [...pfad.matchAll(/:(id|wort)/g)].map(m => m[1] === 'id'), muster: new RegExp('^' + pfad.replace(/:id/g, '(\\d{1,15})').replace(/:wort/g, '([A-Za-z0-9_-]{1,100})') + '$') };
 });

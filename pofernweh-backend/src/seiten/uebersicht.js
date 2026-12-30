@@ -1,7 +1,7 @@
 import { q } from '../db.js';
 import { html, euro, heute, monatPlus, monatName, monatKurz, zeit } from '../html.js';
 import { leer, status, tabelle } from '../layout.js';
-import { UNBEZAHLT } from '../bestellung.js';
+import { UNBEZAHLT, FRIST } from '../bestellung.js';
 import { fehltFuerAktiv } from './partner.js';
 
 const kachel = (name, wert, zusatz) => html`<div class="kachel"><span>${name}</span><b>${wert}</b><small>${zusatz}</small></div>`;
@@ -24,7 +24,8 @@ export default [['GET', '/', 'nutzer', async ctx => {
     q(`select to_char(bezahlt_am at time zone 'Europe/Berlin', 'YYYY-MM') monat, sum(netto_cent)::bigint netto, sum(provision_cent)::bigint provision, count(*) filter (where netto_cent > 0) anzahl
        from bestellwert where ($1::bigint is null or partner_id = $1) and bezahlt_am >= $2::timestamp at time zone 'Europe/Berlin' group by 1`, [p, start + '-01']),
     q(`select count(*) filter (where status = 'eingegangen') neu, count(*) filter (where bezahlt_am is not null and versandt_am is null and storniert_am is null and erstattet_am is null) versand,
-       count(*) filter (where status = 'eingegangen' and eingang_am < now() - interval '1 day') alt, count(*) filter (where ${UNBEZAHLT}) unbezahlt from bestellung where ($1::bigint is null or partner_id = $1)`, [p]),
+       count(*) filter (where status = 'eingegangen' and eingang_am < now() - interval '1 day') alt, count(*) filter (where ${UNBEZAHLT}) unbezahlt, count(*) filter (where ${FRIST}) frist,
+       (select count(*) from widerruf w left join bestellung x on x.id = w.bestellung_id where w.erledigt_am is null and ($1::bigint is null or x.partner_id = $1)) widerrufe from bestellung where ($1::bigint is null or partner_id = $1)`, [p]),
     q(`select coalesce(sum(summe_cent) filter (where summe_cent > 0), 0)::bigint summe, count(*) filter (where summe_cent > 0) n, count(*) filter (where summe_cent > 0 and faellig < (now() at time zone 'Europe/Berlin')::date) faellig from rechnung where art = 'rechnung' and not storniert and bezahlt_am is null and ($1::bigint is null or partner_id = $1)`, [p]),
     q(`select b.id, b.nummer, b.produkt_name, b.menge, b.waren_cent + b.versand_cent summe, b.status, b.eingang_am, p.firma from bestellung b join partner p on p.id = b.partner_id where ($1::bigint is null or b.partner_id = $1) order by b.id desc limit 6`, [p]),
     ctx.admin ? [] : q('select * from partner where id = $1', [p]),
@@ -35,6 +36,8 @@ export default [['GET', '/', 'nutzer', async ctx => {
   if (zahlen.neu) aufgaben.push(html`<a href="/bestellungen?status=eingegangen">${zahlen.neu} ${zahlen.neu === 1 ? 'neue Bestellung wartet' : 'neue Bestellungen warten'} auf ${ctx.admin ? 'einen Partner' : 'dich'}</a>${zahlen.alt ? html` <b>(${zahlen.alt} länger als einen Tag)</b>` : ''}`);
   if (zahlen.versand) aufgaben.push(html`<a href="/bestellungen?status=bezahlt">${zahlen.versand} bezahlte ${zahlen.versand === 1 ? 'Bestellung ist' : 'Bestellungen sind'} noch nicht versandt</a>`);
   if (zahlen.unbezahlt) aufgaben.push(html`<a href="/bestellungen?status=unbezahlt">${zahlen.unbezahlt} ${zahlen.unbezahlt === 1 ? 'Bestellung ist' : 'Bestellungen sind'} seit über sieben Tagen angenommen, aber nicht als bezahlt gemeldet</a>`);
+  if (zahlen.widerrufe) aufgaben.unshift(html`<a href="/widerrufe">${zahlen.widerrufe} ${zahlen.widerrufe === 1 ? 'Widerruf ist' : 'Widerrufe sind'} noch nicht erledigt</a>`);
+  if (ctx.admin && zahlen.frist) aufgaben.push(html`<a href="/bestellungen?status=frist">${zahlen.frist} ${zahlen.frist === 1 ? 'Bestellung hat' : 'Bestellungen haben'} die Löschfrist erreicht. Bitte Kundendaten löschen</a>`);
   if (offen[0].faellig) aufgaben.push(html`<a href="/rechnungen">${offen[0].faellig} ${offen[0].faellig === 1 ? 'Rechnung ist' : 'Rechnungen sind'} überfällig</a>`);
   let partner = [];
   if (ctx.admin) {

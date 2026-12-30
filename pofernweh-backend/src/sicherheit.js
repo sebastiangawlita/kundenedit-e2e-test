@@ -59,7 +59,7 @@ export async function zuViele(schluessel, grenze, minuten) {
   const k = stempel('versuch', schluessel);
   await q('insert into versuch (schluessel) values ($1)', [k]);
   const [{ n }] = await q("select count(*) n from versuch where schluessel = $1 and am > now() - $2 * interval '1 minute'", [k, minuten]);
-  if (Math.random() < 0.02) await q("delete from versuch where am < now() - interval '1 day'");
+  await q("delete from versuch where am < now() - interval '1 day'");
   return n > grenze;
 }
 export const versucheLoeschen = schluessel => q('delete from versuch where schluessel = $1', [stempel('versuch', schluessel)]);

@@ -73,7 +73,7 @@ function menu(){
   '<a href="/produkte/">Alle Modelle</a>','<a href="/vergleich/">Vergleich</a>',
   '<p class="mnav-h">Entdecken</p>','<a href="/#anwendung">So funktioniert’s</a>','<a href="/fragen/">Häufige Fragen</a>',
   '<p class="mnav-h">Ratgeber</p>',...reads.map(r=>'<a href="/ratgeber/'+r[0]+'/">'+r[1]+'</a>'),'<a href="/ratgeber/">Alle Beiträge</a>'];
- dialog('Menü','<nav class="menu-items mnav" aria-label="Mobiles Menü">'+rows.map((r,i)=>r.replace(/^<(\w+)/,'<$1 style="--i:'+i+'"')).join('')+'</nav><button class="button coral" data-act="finder">Produktfinder starten</button><div class="mnav-foot"><a href="/so-bestellst-du/">So bestellst du</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="/nutzungsbedingungen/">Nutzungsbedingungen</a></div>','drawer');
+ dialog('Menü','<nav class="menu-items mnav" aria-label="Mobiles Menü">'+rows.map((r,i)=>r.replace(/^<(\w+)/,'<$1 style="--i:'+i+'"')).join('')+'</nav><button class="button coral" data-act="finder">Produktfinder starten</button><div class="mnav-foot"><a href="/so-bestellst-du/">So bestellst du</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="/nutzungsbedingungen/">Nutzungsbedingungen</a><a href="/widerruf/">Vertrag widerrufen</a></div>','drawer');
 }
 const quiz=[
  ['Wo willst du die <span class="nb">Po-Dusche</span> nutzen?',['Meistens zu Hause','Meistens auf Reisen','Zu Hause und unterwegs','Im Camper oder auf dem Zeltplatz','Beim Wandern mit Rucksack']],

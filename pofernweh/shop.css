@@ -1092,3 +1092,8 @@ button.text-btn{line-height:inherit}
 .offer .button:disabled{background:#0421261a;border-color:transparent;color:var(--ink);opacity:1;cursor:not-allowed;box-shadow:none;transform:none}
 .legal ol{list-style:decimal;margin:0 0 1.2em;padding-left:1.4em}.legal ol li::marker{font-weight:700;color:var(--brick)}.legal .lead+p{margin-top:1em}.legal ol li{margin-bottom:.55em;line-height:1.55}
 .mnav-foot{flex-wrap:wrap}
+.bauarten{overflow-x:auto;margin:1.2em 0}.bauarten table{border-collapse:collapse;width:100%;min-width:560px;font-size:.98rem}
+.bauarten :is(th,td){text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid #00474e2b}.bauarten thead th{color:var(--deep);border-bottom:2px solid var(--deep)}.bauarten tbody tr:last-child{background:var(--aqua)}
+.legal ul li{margin-bottom:.45em;line-height:1.55}.legal h2{scroll-margin-top:calc(var(--header) + 16px)}
+.legal p+p{margin-top:.8em}.legal p+ul{margin-top:.7em}.legal ul+p{margin-top:1em}.legal ul{list-style:disc;margin-bottom:0}.legal ul li::marker{color:var(--brick)}
+@media(max-width:760px){.bauarten table{min-width:0;font-size:.86rem;hyphens:auto}.bauarten :is(th,td){padding:10px 5px}.bauarten :is(th,td):first-child{padding-left:0}}

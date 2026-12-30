@@ -25,7 +25,7 @@ function bestellSeite(ctx, p, fehler, vorschau) {
 <p>Es gelten die ${link(a.agb_url, 'AGB des Händlers')}. Hier findest du die ${link(a.widerruf_url, 'Widerrufsbelehrung')} und die ${link(a.datenschutz_url, 'Datenschutzhinweise des Händlers')}. Für die Vermittlung gelten unsere ${link(p.nutzungsbedingungen_url, 'Nutzungsbedingungen')} und ${link(p.nutzung_datenschutz, 'Datenschutzhinweise')}.</p>
 ${haken('agb', 'Ich stimme den AGB des Händlers und den Nutzungsbedingungen von PoFernweh zu.', v('agb') === '1', true)}
 <dl class="endsumme"><dt><span data-menge>${menge}</span> × ${p.name}</dt><dd data-ware>${euro(p.preis_cent * menge)}</dd><dt>Versand</dt><dd>${euro(p.versand_cent)}</dd><dt><b>Gesamt inkl. MwSt.</b></dt><dd><b data-summe>${euro(p.preis_cent * menge + p.versand_cent)}</b></dd></dl>
-<button class="knopf gross" ${vorschau ? html`disabled` : ''}>Zahlungspflichtig bestellen</button><p class="klein">Der Händler prüft deine Bestellung. Der Vertrag kommt zustande, wenn er sie annimmt.</p></section></form><p class="klein">${link(p.impressum_url, 'Impressum')}</p>`, true) };
+<button class="knopf gross" ${vorschau ? html`disabled` : ''}>Zahlungspflichtig bestellen</button><p class="klein">Der Händler prüft deine Bestellung. Der Vertrag kommt zustande, wenn er sie annimmt.</p></section></form><p class="klein">${link(p.impressum_url, 'Impressum')} · ${link(p.nutzung_datenschutz, 'Datenschutz')} · <a href="/widerruf">Vertrag widerrufen</a></p>`, true) };
 }
 const zu = () => ({ html: einfach('Gerade nicht bestellbar', html`<p>Dieses Produkt lässt sich im Moment nicht bestellen. Schau gern später noch einmal vorbei.</p>`) });
 
@@ -65,7 +65,7 @@ export default [
         await t('update produkt set bestand = bestand - $2 where id = $1', [r.id, menge]);
         const a = r.partner, liste = `${menge} × ${r.name}: ${euro(waren)}\nVersand: ${euro(r.versand_cent)}\nGesamt inkl. MwSt.: ${euro(waren + r.versand_cent)}`;
         return { nummer: b.nummer, mails: [
-          await vormerken(t, k.email, `Deine Bestellung ${b.nummer} ist eingegangen`, `Hallo ${k.name},\n\ndeine Bestellung ${b.nummer} ist eingegangen und liegt jetzt beim Händler. Er prüft sie und meldet sich bei dir mit der Bestätigung und den Zahlungsinformationen. Der Kaufvertrag kommt erst mit seiner Annahme zustande.\n\n${liste}\nLieferzeit: ${r.lieferzeit}\n\nLieferung an:\n${k.name}\n${k.strasse}\n${k.plz} ${k.ort}\n\nDein Vertragspartner:\n${a.firma}, vertreten durch ${a.vertreter}\n${a.strasse}, ${a.plz} ${a.ort}\n${a.kunden_email}, ${a.kunden_telefon}\n\nAGB: ${a.agb_url}\nWiderrufsbelehrung: ${a.widerruf_url}\nDatenschutz: ${a.datenschutz_url}\n\nPoFernweh`, b.id),
+          await vormerken(t, k.email, `Deine Bestellung ${b.nummer} ist eingegangen`, `Hallo ${k.name},\n\ndeine Bestellung ${b.nummer} ist eingegangen und liegt jetzt beim Händler. Er prüft sie und meldet sich bei dir mit der Bestätigung und den Zahlungsinformationen. Der Kaufvertrag kommt erst mit seiner Annahme zustande.\n\n${liste}\nLieferzeit: ${r.lieferzeit}\n\nLieferung an:\n${k.name}\n${k.strasse}\n${k.plz} ${k.ort}\n\nDein Vertragspartner:\n${a.firma}, vertreten durch ${a.vertreter}\n${a.strasse}, ${a.plz} ${a.ort}\n${a.kunden_email}, ${a.kunden_telefon}\n\nAGB: ${a.agb_url}\nWiderrufsbelehrung: ${a.widerruf_url}\nVertrag widerrufen: ${ctx.basis}/widerruf?nummer=${b.nummer}\nDatenschutz: ${a.datenschutz_url}\n\nPoFernweh`, b.id),
           await vormerken(t, a.intern_email || a.kunden_email, `Neue Bestellung ${b.nummer}`, `Hallo,\n\nes gibt eine neue Bestellung über PoFernweh:\n${liste}\n\nKundendaten ansehen und annehmen:\n${ctx.basis}/bestellungen/${b.id}\n\nPoFernweh`, b.id)] };
       });
       await senden(mails);
@@ -81,6 +81,6 @@ export default [
     if (!nummer || stempel('bestellt', nummer) !== zeichen) throw new NichtGefunden();
     const [b] = await q('select p.firma, p.kunden_email, p.kunden_telefon from bestellung b join partner p on p.id = b.partner_id where nummer = $1', [nummer]);
     if (!b) throw new NichtGefunden();
-    return { html: einfach('Danke für deine Bestellung', html`<p>Deine Bestellnummer ist <b>${nummer}</b>.</p><p>${b.firma} prüft deine Bestellung und meldet sich bei dir mit der Bestätigung und den Zahlungsinformationen. Bitte zahle erst dann.</p><p>Fragen beantwortet der Händler: ${b.kunden_email}, ${b.kunden_telefon}</p>`) };
+    return { html: einfach('Danke für deine Bestellung', html`<p>Deine Bestellnummer ist <b>${nummer}</b>.</p><p>${b.firma} prüft deine Bestellung und meldet sich bei dir mit der Bestätigung und den Zahlungsinformationen. Bitte zahle erst dann.</p><p>Fragen beantwortet der Händler: ${b.kunden_email}, ${b.kunden_telefon}</p><p><a href="/widerruf?nummer=${nummer}">Vertrag widerrufen</a></p>`) };
   }],
 ];

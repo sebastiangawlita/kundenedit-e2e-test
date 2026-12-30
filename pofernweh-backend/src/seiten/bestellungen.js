@@ -1,15 +1,16 @@
 import { q, tx } from '../db.js';
 import { html, euro, prozent, zeit, cent, heute, NichtGefunden, Eingabefehler } from '../html.js';
 import { leer, status, tabelle, wahl, feld, blaettern, seitenzahl, PRO_SEITE } from '../layout.js';
-import { STATUS, UNBEZAHLT, langeUnbezahlt, moegliche, aktion, zuruecknehmen } from '../bestellung.js';
+import { STATUS, UNBEZAHLT, FRIST, langeUnbezahlt, moegliche, aktion, zuruecknehmen } from '../bestellung.js';
 import { LAENDER } from '../abrechnung.js';
 import { protokoll } from './verwaltung.js';
 
 function filter(ctx) {
   const g = n => ctx.url.searchParams.get(n)?.trim().slice(0, 100) || '', bedingung = ['($1::bigint is null or b.partner_id = $1)'], werte = [ctx.partnerId];
   const dazu = (sql, w) => { werte.push(w); bedingung.push(sql.replaceAll('?', '$' + werte.length)); };
-  const f = { status: g('status') === 'unbezahlt' || Object.hasOwn(STATUS, g('status')) ? g('status') : '', monat: /^20\d\d-(0[1-9]|1[0-2])$/.test(g('monat')) ? g('monat') : '', suche: g('suche') };
+  const f = { status: ['unbezahlt', 'frist'].includes(g('status')) || Object.hasOwn(STATUS, g('status')) ? g('status') : '', monat: /^20\d\d-(0[1-9]|1[0-2])$/.test(g('monat')) ? g('monat') : '', suche: g('suche') };
   if (f.status === 'unbezahlt') bedingung.push(UNBEZAHLT);
+  else if (f.status === 'frist') bedingung.push(FRIST);
   else if (f.status) dazu('b.status = ?', f.status);
   if (f.monat) dazu("(b.eingang_am >= (?||'-01')::timestamp at time zone 'Europe/Berlin' and b.eingang_am < ((?||'-01')::date + interval '1 month')::timestamp at time zone 'Europe/Berlin')", f.monat);
   if (f.suche) dazu('(position(lower(?) in lower(concat_ws(chr(10), b.nummer, b.kunde_name, b.kunde_email, b.produkt_name))) > 0)', f.suche);
@@ -26,9 +27,9 @@ export default [
     const { f, wo, werte } = filter(ctx), s = seitenzahl(ctx);
     const z = await q(`select b.*, p.firma from bestellwert b join partner p on p.id = b.partner_id where ${wo} order by b.id desc limit ${PRO_SEITE + 1} offset ${(s - 1) * PRO_SEITE}`, werte);
     const export_ = new URLSearchParams(Object.entries(f).filter(([, w]) => w));
-    return ctx.seite('Bestellungen', html`${sucheForm(html`${feld('suche', 'Suche', f.suche)}${wahl('status', 'Status', [['', 'Alle'], ...Object.entries(STATUS), ['unbezahlt', 'Seit 7 Tagen unbezahlt']], f.status)}${feld('monat', 'Eingang im Monat', f.monat, { art: 'month' })}`)}
+    return ctx.seite('Bestellungen', html`${sucheForm(html`${feld('suche', 'Suche', f.suche)}${wahl('status', 'Status', [['', 'Alle'], ...Object.entries(STATUS), ['unbezahlt', 'Seit 7 Tagen unbezahlt'], ['frist', 'Löschfrist abgelaufen']], f.status)}${feld('monat', 'Eingang im Monat', f.monat, { art: 'month' })}`)}
 ${z.length ? tabelle([['Nummer', b => html`<a href="/bestellungen/${b.id}">${b.nummer}</a>`], ['Eingang', b => zeit(b.eingang_am)], ...(ctx.admin ? [['Partner', b => html`<a href="/partner/${b.partner_id}">${b.firma}</a>`]] : []), ['Kunde', b => b.kunde_name || 'gelöscht'], ['Produkt', b => `${b.menge} × ${b.produkt_name}`], ['Summe', b => euro(b.waren_cent + b.versand_cent), 'r'], ['Provision', b => b.bezahlt_am ? euro(b.provision_cent) : '–', 'r'], ['Status', b => html`${status(b.status)}${langeUnbezahlt(b) && html` <span class="status s-eingegangen">Unbezahlt</span>`}`]], z.slice(0, PRO_SEITE)) : leer('Keine Bestellung passt zu dieser Auswahl.')}
-${blaettern(ctx, z.length > PRO_SEITE)}<p><a href="/bestellungen.csv?${export_}">Diese Auswahl als CSV für Excel laden</a></p>`);
+${blaettern(ctx, z.length > PRO_SEITE)}<p><a href="/bestellungen.csv?${export_}">Diese Auswahl als CSV für Excel laden</a> · <a href="/widerrufe">Alle Widerrufe</a></p>`);
   }],
   ['GET', '/bestellungen.csv', 'nutzer', async ctx => {
     const { wo, werte } = filter(ctx), z = await q(`select b.*, p.firma from bestellwert b join partner p on p.id = b.partner_id where ${wo} order by b.id desc limit 20000`, werte);
@@ -40,11 +41,13 @@ ${blaettern(ctx, z.length > PRO_SEITE)}<p><a href="/bestellungen.csv?${export_}"
     const [b] = await q('select b.*, p.firma from bestellwert b join partner p on p.id = b.partner_id where b.id = $1 and ($2::bigint is null or b.partner_id = $2)', [id, ctx.partnerId]);
     if (!b) throw new NichtGefunden();
     const verlauf = await q('select e.*, n.name from ereignis e left join nutzer n on n.id = e.nutzer_id where bestellung_id = $1 order by e.id desc', [id]);
+    const widerrufe = await q('select * from widerruf where bestellung_id = $1 order by id desc', [id]);
     const schritte = moegliche(b);
     const knopf = ([name, a]) => html`<form method="post" action="/bestellungen/${id}" class="schritt" ${a.frage ? html`data-frage="${a.frage}"` : ''}><input type="hidden" name="aktion" value="${name}">
 ${name === 'versandt' && feld('sendungsnummer', 'Sendungsnummer (wenn vorhanden)', '', { max: 100 })}${name === 'erstattung' && feld('betrag', 'Betrag der Erstattung (Warenwert, brutto)', '', { zahl: 'decimal', pflicht: true, hilfe: `Höchstens ${euro(b.waren_cent - b.erstattet_cent)}` })}<button class="knopf ${a.leise ? 'zweit' : ''}">${a.knopf}</button></form>`;
     return ctx.seite('Bestellung ' + b.nummer, html`<p>${status(b.status)} Eingang ${zeit(b.eingang_am)}${ctx.admin && html` · Partner <a href="/partner/${b.partner_id}">${b.firma}</a>`}</p>
 ${langeUnbezahlt(b) && html`<p class="meldung fehler">${ctx.admin ? 'Seit über sieben Tagen ist keine Zahlung gemeldet. Frag beim Partner nach: Ohne diese Meldung entsteht keine Provision.' : 'Seit über sieben Tagen ist keine Zahlung eingetragen. Ist das Geld da, klicke auf „Zahlung erhalten“. Sonst erinnere den Kunden oder storniere die Bestellung, solange sie nicht versandt ist.'}</p>`}
+${widerrufe.map(w => html`<p class="meldung ${w.erledigt_am ? 'ok' : 'fehler'}">Der Kunde hat am ${zeit(w.eingang_am)} widerrufen (${w.umfang || 'ganze Bestellung'}). ${w.erledigt_am ? 'Erledigt.' : html`${b.versandt_am ? 'Trag den Widerruf unten ein.' : 'Storniere die Bestellung oder lehne sie ab, sie ist noch nicht versandt.'} Danach unter <a href="/widerrufe">Widerrufe</a> als erledigt markieren.`}</p>`)}
 <div class="zwei"><section class="karte"><h2>Kunde</h2>${b.anonym_am ? leer('Die Kundendaten wurden am ' + zeit(b.anonym_am) + ' gelöscht.') : html`<address>${b.kunde_name}<br>${b.kunde_strasse}<br>${b.kunde_plz} ${b.kunde_ort}<br>${LAENDER[b.kunde_land] || b.kunde_land}</address><p><a href="mailto:${b.kunde_email}">${b.kunde_email}</a>${b.kunde_telefon && html`<br>${b.kunde_telefon}`}</p>${b.kunde_notiz && html`<p><b>Nachricht:</b> ${b.kunde_notiz}</p>`}<p><a href="/kunden/${b.kunde_schluessel}">Alle Bestellungen dieses Kunden</a></p>`}</section>
 <section class="karte"><h2>Beträge</h2><dl><dt>${b.menge} × ${b.produkt_name}</dt><dd>${euro(b.waren_cent)}</dd><dt>Versand</dt><dd>${euro(b.versand_cent)}</dd><dt><b>Kunde zahlt</b></dt><dd><b>${euro(b.waren_cent + b.versand_cent)}</b></dd>
 ${b.erstattet_cent > 0 && html`<dt>Erstattet</dt><dd>−${euro(b.erstattet_cent)}</dd>`}<dt>Netto-Umsatz</dt><dd>${b.bezahlt_am ? euro(b.netto_cent) : 'ab Zahlung'}</dd><dt>Provision${b.provision_bp !== null && ` (${prozent(b.provision_bp)}, mindestens ${euro(b.mindest_cent)})`}</dt><dd>${b.bezahlt_am ? euro(b.provision_cent) : 'ab Zahlung'}</dd></dl>${b.sendungsnummer && html`<p>Sendungsnummer: ${b.sendungsnummer}</p>`}</section></div>
@@ -66,6 +69,7 @@ ${!b.anonym_am && !['eingegangen', 'angenommen', 'bezahlt'].includes(b.status) &
         where id = $1 and anonym_am is null and status not in ('eingegangen','angenommen','bezahlt') returning nummer`, [id]);
       if (!b) throw new Eingabefehler('Kundendaten lassen sich erst löschen, wenn die Bestellung abgeschlossen oder versandt ist.');
       await t('delete from mail where bestellung_id = $1', [id]);
+      await t('delete from widerruf where bestellung_id = $1', [id]);
       // Frühere Zwischenstände und der Verlaufstext können eine Sendungsnummer enthalten.
       await t(`update ereignis set vorher = case when vorher is null then null else vorher || '{"sendungsnummer":""}' end, text = split_part(text, ', Sendungsnummer', 1) where bestellung_id = $1`, [id]);
       await protokoll(ctx, 'Kundendaten gelöscht: ' + b.nummer, t);

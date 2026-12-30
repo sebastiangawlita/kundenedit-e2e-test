@@ -7,7 +7,20 @@ const domain=(process.argv[2]||'').replace(/\/+$/,'');
 if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)){console.error('Bitte die Domain angeben, zum Beispiel: node tools/livegang.js https://www.pofernweh.de');process.exit(1)}
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const offen=[];
-for(const f of ['impressum/index.html','datenschutz/index.html','so-bestellst-du/index.html','nutzungsbedingungen/index.html'])if(read(f).includes('class="todo"'))offen.push(f+': Platzhalter in gelben Klammern ausfüllen');
+// Firmendaten kommen aus tools/firma.json. Ein Minus heißt „trifft nicht zu“, dann entfällt die Zeile.
+let firma={};try{firma=JSON.parse(read('tools/firma.json'))}catch(e){offen.push('tools/firma.json: lässt sich nicht lesen ('+e.message+')')}
+const freiwillig=['register','ust_id','eu_vertreter','dsa_vertreter'],escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wertVon=k=>String(firma[k]??'').trim();
+for(const k of ['firma','anschrift','vertreter','email','telefon','verantwortlich','datenbank',...freiwillig]){const v=wertVon(k);if(!v||(v==='-'&&!freiwillig.includes(k)))offen.push('tools/firma.json: „'+k+'“ fehlt'+(freiwillig.includes(k)?' (oder - eintragen, wenn es nicht zutrifft)':''))}
+if(wertVon('rechtstexte_geprueft')!=='ja')offen.push('tools/firma.json: „rechtstexte_geprueft“ auf ja setzen, sobald ein Anwalt Impressum, Datenschutz, Nutzungsbedingungen und Widerruf geprüft hat');
+let bestellsystem='';try{const u=new URL(wertVon('bestellsystem'));if(u.protocol==='https:')bestellsystem=u.origin}catch{}
+if(!bestellsystem)offen.push('tools/firma.json: „bestellsystem“ fehlt, zum Beispiel https://partner.deine-domain.de (für den Widerruf)');
+const fuellen=s=>s.replace(/<p data-optional="(\w+)">[\s\S]*?<\/p>/g,(m,k)=>wertVon(k)==='-'?'':m.replace(' data-optional="'+k+'"',''))
+ .replace(/<mark class="todo" data-firma="(\w+)">[^<]*<\/mark>/g,(m,k)=>{const v=wertVon(k);return !v?m:k==='email'?'<a href="mailto:'+escH(v)+'">'+escH(v)+'</a>':escH(v)})
+ .replace(/<p class="offer-wait" data-widerruf>[\s\S]*?<\/p>/,'<p><a class="button coral" href="'+bestellsystem+'/widerruf">Vertrag widerrufen</a></p>')
+ .replace(/(<footer[\s\S]*?)<a href="\/widerruf\/">/,(m,a)=>a+'<a href="'+bestellsystem+'/widerruf">');
+const legal=['impressum','datenschutz','nutzungsbedingungen','widerruf'];
+for(const f of [...legal,'so-bestellst-du'].map(x=>x+'/index.html'))if(fuellen(read(f)).includes('class="todo"')&&!offen.some(o=>o.startsWith('tools/firma')))offen.push(f+': Platzhalter in gelben Klammern ausfüllen');
 const w={};
 try{new Function('window',read('partner.js'))(w)}catch(e){offen.push('partner.js: Syntaxfehler, bitte prüfen ('+e.message+')')}
 const https=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
@@ -49,10 +62,13 @@ if(mitLink.length)for(const f of alle(root))if(/<main[\s\S]*(?:Bestellen noch ni
 if(offen.length){console.error('Noch nicht bereit für den Livegang:\n- '+offen.join('\n- '));process.exit(1)}
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>['.git','tools','assets'].includes(e.name)?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 const urls=[];
+const org={'@type':'Organization','@id':domain+'/#organisation',name:'PoFernweh',url:domain+'/',logo:domain+'/apple-touch-icon.png',legalName:wertVon('firma'),email:wertVon('email')};
+const nackt=h=>h.replace(/<[^>]+>/g,'').replace(/&shy;/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+const seiten=[],cent=t=>{const m=/(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{2}))?/.exec(t||'');return m?m[1].replace(/\./g,'')+'.'+(m[2]||'00'):''};
 for(const f of walk(root).filter(f=>f.endsWith('index.html'))){
  const rel='/'+path.relative(root,f).split(path.sep).join('/').replace(/index\.html$/,'');
  if(rel.startsWith('/reisevorschau'))continue; // bleibt Entwurf und gesperrt
- let s=fs.readFileSync(f,'utf8');const url=domain+rel;
+ let s=fuellen(fs.readFileSync(f,'utf8'));const url=domain+rel;
  s=s.replace(/<title>Vorschau · /,'<title>').replace('content="noindex,nofollow,noarchive"','content="index,follow"');
  s=s.replace(/<div class="pf-banner">/,'<div class="pf-banner" hidden>');
  s=s.replace(/content="[^"]*\/assets\/teilen\.jpg"/,'content="'+domain+'/assets/teilen.jpg"');
@@ -62,16 +78,27 @@ for(const f of walk(root).filter(f=>f.endsWith('index.html'))){
   const crumb=s.match(/<nav class="wrap crumb"[^>]*>([\s\S]*?)<\/nav>/);
   const ld=[];
   if(crumb){const items=[...crumb[1].matchAll(/<a href="([^"]*)">([^<]*)<\/a>|<span aria-current="page">([^<]*)<\/span>/g)].map((m,i)=>({'@type':'ListItem',position:i+1,name:m[2]||m[3],item:domain+(m[1]||rel)}));ld.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:items})}
-  if(/^\/ratgeber\/.+/.test(rel)){const h=(s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]?.replace(/<[^>]+>/g,'');ld.push({'@context':'https://schema.org','@type':'Article',headline:h,inLanguage:'de',mainEntityOfPage:url,publisher:{'@type':'Organization',name:'PoFernweh'}})}
-  if(rel==='/')ld.push({'@context':'https://schema.org','@type':'WebSite',name:'PoFernweh',url:domain+'/',inLanguage:'de'});
-  if(ld.length)s=s.replace('</head>','<script type="application/ld+json">'+JSON.stringify(ld)+'</script>\n</head>');
+  const titel=nackt((s.match(/<title>([\s\S]*?)<\/title>/)||[])[1]||''),beschreibung=nackt((s.match(/name="description" content="([^"]*)/)||[])[1]||'');
+  seiten.push({rel,url,titel:titel.replace(/ \| PoFernweh$/,''),beschreibung});
+  if(/^\/ratgeber\/.+/.test(rel)){const h=nackt((s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||''),stand=(s.match(/<time datetime="([\d-]+)"/)||[])[1],bild=(s.match(/<header class="story-top">[\s\S]*?<img[^>]*src="([^"]+\.(?:webp|jpg|png))"/)||[])[1]||'/assets/teilen.jpg';
+   ld.push({'@context':'https://schema.org','@type':'Article',headline:h,description:beschreibung,inLanguage:'de',mainEntityOfPage:url,image:domain+bild,datePublished:stand,dateModified:stand,author:{'@type':'Organization',name:'PoFernweh',url:domain+'/'},publisher:org})}
+  const fragen=[...s.matchAll(/<details[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m=>({'@type':'Question',name:nackt(m[1]),acceptedAnswer:{'@type':'Answer',text:nackt(m[2])}})).filter(x=>x.name.endsWith('?'));
+  if(rel==='/fragen/'&&fragen.length)ld.push({'@context':'https://schema.org','@type':'FAQPage',inLanguage:'de',mainEntity:fragen});
+  const id=(rel.match(/^\/produkte\/(\w+)\/$/)||[])[1],p=mitLink.find(([k])=>k===id)?.[1];
+  // Produktdaten nur für bestellbare Modelle: Preis und Händler müssen echt sein.
+  if(p){const v=cent(p.versand),bild=(s.match(/src="(\/assets\/product\/[^"]+\.webp)"/)||[])[1];ld.push({'@context':'https://schema.org','@type':'Product',name:id[0].toUpperCase()+id.slice(1),description:beschreibung,image:bild?domain+bild:undefined,offers:{'@type':'Offer',url,priceCurrency:'EUR',price:cent(p.preis),itemCondition:'https://schema.org/NewCondition',availability:'https://schema.org/InStock',seller:{'@type':'Organization',name:p.haendler},shippingDetails:{'@type':'OfferShippingDetails',shippingRate:{'@type':'MonetaryAmount',value:v,currency:'EUR'},shippingDestination:{'@type':'DefinedRegion',addressCountry:'DE'}}}})}
+  if(rel==='/')ld.push({'@context':'https://schema.org','@type':'WebSite',name:'PoFernweh',url:domain+'/',inLanguage:'de',publisher:{'@id':org['@id']}},{'@context':'https://schema.org',...org});
+  if(ld.length)s=s.replace('</head>','<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>\n</head>');
  }
- fs.writeFileSync(f,s);if(!['/impressum/','/datenschutz/','/nutzungsbedingungen/'].includes(rel))urls.push(url);
+ fs.writeFileSync(f,s);if(!legal.includes(rel.slice(1,-1)))urls.push([url,(s.match(/<time datetime="([\d-]+)"/)||[])[1]]);
 }
-fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(u=>' <url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n');
+fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(([u,d])=>' <url><loc>'+u+'</loc>'+(d?'<lastmod>'+d+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
 fs.writeFileSync(path.join(root,'robots.txt'),'User-agent: *\nAllow: /\n\nSitemap: '+domain+'/sitemap.xml\n');
+{const gruppe=(t,re)=>'\n## '+t+'\n'+seiten.filter(x=>re.test(x.rel)).map(x=>'- ['+x.titel+']('+x.url+'): '+x.beschreibung).join('\n')+'\n';
+fs.writeFileSync(path.join(root,'llms.txt'),'# PoFernweh\n\n> Deutschsprachiger Marktplatz und Ratgeber für Po-Duschen, Handbidets und Reisebidets ohne Wasseranschluss. Verkauf und Versand übernehmen Händler.\n'+gruppe('Produkte',/^\/(produkte|vergleich)\//)+gruppe('Ratgeber',/^\/ratgeber\//)+gruppe('Bestellen und Fragen',/^\/(fragen|so-bestellst-du|widerruf)\//))}
 const v=JSON.parse(read('vercel.json'));v.headers[0].headers=v.headers[0].headers.filter(h=>h.key!=='X-Robots-Tag');
 if(!v.headers.some(h=>h.source==='/reisevorschau/(.*)'))v.headers.push({source:'/reisevorschau/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]});
 fs.writeFileSync(path.join(root,'vercel.json'),JSON.stringify(v,null,1)+'\n');
-{const f=path.join(root,'404.html');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/<div class="pf-banner">/,'<div class="pf-banner" hidden>'))}
+{const f=path.join(root,'404.html');fs.writeFileSync(f,fuellen(fs.readFileSync(f,'utf8')).replace(/<div class="pf-banner">/,'<div class="pf-banner" hidden>'))}
+{const f=path.join(root,'app.js');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('<a href="/widerruf/">','<a href="'+bestellsystem+'/widerruf">'))}
 console.log('Livebetrieb eingeschaltet für '+domain+': '+urls.length+' Seiten in der Sitemap.');

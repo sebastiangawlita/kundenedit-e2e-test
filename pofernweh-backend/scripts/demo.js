@@ -36,6 +36,7 @@ for (let m = 5; m >= 0; m--) for (let n = 0; n < 14 - 2 * m; n++, i++) {
   if (schritte.length === 1 && schritte[0] === 'annehmen') await q("update bestellung set eingang_am = now() - interval '10 days', angenommen_am = now() - interval '9 days' where id = $1", [b.id]);
   await q("update ereignis set am = $2::timestamptz + interval '1 hour' where bestellung_id = $1", [b.id, am]);
 }
+await q("insert into widerruf (formular, bestellung_id, nummer, name, email) select gen_random_uuid()::text, id, nummer, kunde_name, kunde_email from bestellung where partner_id = $1 and status = 'versandt' order by id desc limit 1", [partner[0]]);
 for (let m = 5; m >= 1; m--) for (const id of partner) {
   try { const r = await stellen(id, monatPlus(heute(), -m)); if (m > 1) await q('update rechnung set bezahlt_am = now() where id = $1 and summe_cent > 0', [r.id]); } catch (e) { console.log(e.message); }
 }

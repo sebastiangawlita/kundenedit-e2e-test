@@ -231,6 +231,37 @@ test('Hinweis auf lange unbezahlte Bestellungen', async () => {
   assert.doesNotMatch(await liste(b), new RegExp(nr)); assert.equal((await a.hole('/bestellungen.csv?status=unbezahlt')).text.split('\r\n').length, 2);
   await schritt(a, id, 'bezahlt'); assert.doesNotMatch(await liste(admin), new RegExp(nr));
 });
+test('Widerruf: Formular, Bestätigung, Zuordnung, Übersicht', async () => {
+  await q('update produkt set bestand = 50');
+  const id = await bestelle('pa', '7990-490'), nr = (await q('select nummer from bestellung where id = $1', [id]))[0].nummer;
+  const seite = (await gast.hole('/widerruf?nummer=' + nr)).text; assert.match(seite, /Widerruf bestätigen/); assert.ok(seite.includes(`value="${nr}"`));
+  assert.match((await gast.hole('/bestellen/pa')).text, /Vertrag widerrufen/);
+  const d = (mehr = {}) => ({ formular: crypto.randomUUID(), name: 'Mara <i>M</i>', nummer: nr.toLowerCase(), email: 'MARA@example.com', umfang: '', ...mehr }), erste = d();
+  assert.equal((await gast.hole('/widerruf', d({ email: 'x' }))).status, 422);
+  const r = await gast.hole('/widerruf', erste); assert.equal(r.status, 303);
+  assert.equal((await gast.hole('/widerruf', erste)).ziel, r.ziel, 'Doppelklick');
+  const ok = (await gast.hole(r.ziel)).text; assert.match(ok, /Dein Widerruf ist eingegangen/); assert.doesNotMatch(ok, /<i>M/);
+  assert.equal((await gast.hole(r.ziel.replace(/_.*/, '_falsch'))).status, 404);
+  const post = await q("select an, inhalt from mail where bestellung_id = $1 and betreff like '%iderruf%' order by id", [id]);
+  assert.deepEqual(post.map(m => m.an), ['mara@example.com', 'a-intern@example.com']); assert.match(post[0].inhalt, /Eingegangen am: \d/); assert.match(post[0].inhalt, /widerrufe ich/);
+  assert.match((await a.hole('/')).text, /1 Widerruf ist noch nicht erledigt/); assert.doesNotMatch((await b.hole('/')).text, /noch nicht erledigt/);
+  assert.match((await a.hole('/bestellungen/' + id)).text, /Der Kunde hat am/); assert.ok(!(await b.hole('/widerrufe')).text.includes(nr));
+  await gast.hole('/widerruf', d({ email: 'fremd@example.com' })); // Nummer stimmt, E-Mail nicht: nur PoFernweh sieht es
+  assert.equal((await q('select count(*) n from widerruf where bestellung_id = $1', [id]))[0].n, 1);
+  assert.match((await admin.hole('/widerrufe')).text, /nicht gefunden/); assert.ok(!(await a.hole('/widerrufe')).text.includes('fremd@'));
+  const [w, fremd] = await q('select id from widerruf order by id');
+  assert.equal((await b.hole(`/widerrufe/${w.id}/erledigt`, {})).status, 404); assert.equal((await a.hole(`/widerrufe/${fremd.id}/erledigt`, {})).status, 404);
+  assert.equal((await a.hole(`/widerrufe/${w.id}/erledigt`, {})).status, 303); await admin.hole(`/widerrufe/${fremd.id}/erledigt`, {});
+  assert.doesNotMatch((await admin.hole('/')).text, /noch nicht erledigt/);
+  await schritt(a, id, 'ablehnen'); await admin.hole(`/bestellungen/${id}/anonym`, {});
+  assert.equal((await q('select count(*) n from widerruf where bestellung_id = $1', [id]))[0].n, 0);
+});
+test('Löschfrist: Bestellungen nach drei vollen Jahren werden gemeldet', async () => {
+  const id = await bestelle('pa', '7990-490'), nr = (await q('select nummer from bestellung where id = $1', [id]))[0].nummer, setzen = sql => q(`update bestellung set eingang_am = ${sql} where id = $1`, [id]);
+  await setzen("date_trunc('year', now()) - interval '3 years' + interval '1 day'"); assert.ok(!(await admin.hole('/bestellungen?status=frist')).text.includes(nr));
+  await setzen("date_trunc('year', now()) - interval '3 years 1 day'"); assert.ok((await admin.hole('/bestellungen?status=frist')).text.includes(nr)); assert.match((await admin.hole('/')).text, /Löschfrist erreicht/);
+  assert.doesNotMatch((await a.hole('/')).text, /Löschfrist erreicht/); await schritt(a, id, 'ablehnen');
+});
 test('Kundendaten löschen entfernt alles Persönliche, Beträge bleiben', async () => {
   await admin.hole(`/bestellungen/${bestB}/anonym`, {});
   const [z] = await q('select b::text t, waren_cent from bestellung b where id = $1', [bestB]); assert.doesNotMatch(z.t, /mara|Muster|Weg 2/i); assert.equal(z.waren_cent, 1490);
@@ -246,6 +277,6 @@ test('Anmeldung: Code gilt einmal, Sperre wirkt sofort, Versuche sind begrenzt',
   let r; for (let i = 0; i < 11; i++) r = await new Browser().hole('/anmelden', { email: 'b@login.example.com', passwort: 'falsch' }); assert.match(r.text, /Zu viele Versuche/);
 });
 test('Alle Seiten laden, für Verwaltung und Partner', async () => {
-  for (const [wer, pfade] of [[admin, ['/', '/bestellungen', '/bestellungen?status=versandt&monat=2026-12&suche=x', '/kunden', '/kunden?suche=mara', '/partner', '/partner/neu', '/partner/' + pb, '/produkte', '/produkte/neu', '/produkte/' + prA, '/rechnungen', '/rechnungen?partner=' + pa, '/nachrichten', '/einstellungen', '/konto', '/bestellen/pa']], [b, ['/', '/bestellungen', '/kunden', '/produkte', '/produkte/neu', '/rechnungen', '/unternehmen', '/konto']]])
+  for (const [wer, pfade] of [[admin, ['/', '/bestellungen', '/bestellungen?status=versandt&monat=2026-12&suche=x', '/kunden', '/kunden?suche=mara', '/partner', '/partner/neu', '/partner/' + pb, '/produkte', '/produkte/neu', '/produkte/' + prA, '/rechnungen', '/rechnungen?partner=' + pa, '/nachrichten', '/widerrufe', '/einstellungen', '/konto', '/bestellen/pa']], [b, ['/', '/bestellungen', '/kunden', '/produkte', '/produkte/neu', '/rechnungen', '/widerrufe', '/unternehmen', '/konto']]])
     for (const p of pfade) { const r = await wer.hole(p); assert.equal(r.status, 200, p); assert.doesNotMatch(r.text, /undefined|\[object|NaN/, p); }
 });

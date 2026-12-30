@@ -7,6 +7,8 @@ export const STATUS = {
 };
 // Angenommen, seit über sieben Tagen keine Zahlung gemeldet, nicht beendet. Hier fehlt oft nur die Meldung des Partners.
 export const UNBEZAHLT = 'angenommen_am < now() - interval \'7 days\' and bezahlt_am is null and abgelehnt_am is null and storniert_am is null and widerrufen_am is null and erstattet_am is null';
+// Ansprüche aus dem Kauf verjähren drei Jahre nach Jahresende. Danach werden die Kundendaten nicht mehr gebraucht.
+export const FRIST = 'anonym_am is null and eingang_am < date_trunc(\'year\', now()) - interval \'3 years\'';
 export const langeUnbezahlt = b => ['angenommen', 'versandt'].includes(b.status) && !b.bezahlt_am && Date.now() - b.angenommen_am > 7 * 864e5;
 const zustandsfelder = ['status', 'angenommen_am', 'abgelehnt_am', 'bezahlt_am', 'versandt_am', 'storniert_am', 'widerrufen_am', 'erstattet_am', 'erstattet_cent', 'sendungsnummer', 'provision_bp', 'mindest_cent'];
 const beendet = b => !!(b.abgelehnt_am || b.storniert_am || b.widerrufen_am || b.erstattet_am);
