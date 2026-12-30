@@ -66,8 +66,15 @@ panel.addEventListener('click',e=>{
  const b=panel.getBoundingClientRect();
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();
 });
+const reads=[['po-dusche-kaufen','Kaufberatung'],['po-dusche-benutzen','Erste Schritte'],['po-dusche-mietwohnung','Im Mietbad'],['reisebidet','Reisebidets']];
 function menu(){
- dialog('Menü','<nav class="menu-items" aria-label="Mobiles Menü">'+$('.desktop').innerHTML+'</nav>','drawer');
+ if(!$('[data-mm]')){dialog('Menü','<nav class="menu-items" aria-label="Mobiles Menü">'+$('.desktop').innerHTML+'</nav>','drawer');return}
+ const rows=['<p class="mnav-h">Produkte</p>',
+  ...models.map(m=>'<a class="mnav-p '+m.id+'" href="/produkte/'+m.id+'/"><img src="'+m.image+'" alt="" width="58" height="58"><span>'+m.name+'<small>'+m.type+'</small></span></a>'),
+  '<a href="/produkte/">Alle Modelle</a>','<a href="/vergleich/">Vergleich</a>',
+  '<p class="mnav-h">Entdecken</p>','<a href="/#anwendung">So funktioniert’s</a>','<a href="/fragen/">Häufige Fragen</a>',
+  '<p class="mnav-h">Ratgeber</p>',...reads.map(r=>'<a href="/ratgeber/'+r[0]+'/">'+r[1]+'</a>'),'<a href="/ratgeber/">Alle Beiträge</a>'];
+ dialog('Menü','<nav class="menu-items mnav" aria-label="Mobiles Menü">'+rows.map((r,i)=>r.replace(/^<(\w+)/,'<$1 style="--i:'+i+'"')).join('')+'</nav><button class="button coral" data-act="finder">Produktfinder starten</button><div class="mnav-foot"><a href="/partnerlinks/">Partnerlinks</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></div>','drawer');
 }
 const quiz=[
  ['Wo willst du die Po-Dusche nutzen?',['Meistens zu Hause','Meistens auf Reisen','Zu Hause und unterwegs','Im Camper oder auf dem Zeltplatz','Beim Wandern mit Rucksack']],
@@ -195,7 +202,7 @@ function identify(i){
 }
 const actions={
  identify,kitZoom:()=>media(false,pictureIndex('teile'),true),
- close,menu,
+ close,menu,share,top:()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),
  charging:()=>playPart('laden'),parts:()=>playPart('teile'),fill:()=>playPart('bad-befuellen'),hang:()=>playPart('bad-haengt'),
  placement:i=>{
   $$('[data-act="placement"]').forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
@@ -222,7 +229,7 @@ $('#viewer')?.addEventListener('touchend',e=>{if(!start)return;const end=e.chang
 document.addEventListener('visibilitychange',()=>{if(document.hidden){galleryVideo?.pause();$('#player')?.pause()}});
 if('IntersectionObserver' in window){
  const enter=new IntersectionObserver(events=>events.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');enter.unobserve(e.target)}}),{threshold:.06});
- $$('.info,.step-grid li,.center,.finder-core>div,.guide>div').forEach(el=>enter.observe(el));
+ $$('.info,.step-grid li,.center,.finder-core>div,.guide>div,.model-grid>*,.read-grid>*,.subhead,.f-cta>*,.f-grid>*,.f-cols>div,.f-word,.toc,.cta-box,.story-body>section,.compare-table,.legal>*,[data-reveal]').forEach(el=>{const i=[...el.parentNode.children].indexOf(el);if(el.matches('.model-grid>*,.read-grid>*,.f-cols>div,.f-grid>*,[data-reveal]'))el.style.animationDelay=(i%4*70)+'ms';enter.observe(el)});
  const stop=new IntersectionObserver(events=>{if(!events[0].isIntersecting)galleryVideo.pause()});if(galleryVideo)stop.observe($('#viewer'));
 }
 
@@ -266,3 +273,63 @@ if($('#hang-loop')){
 }
 
 document.addEventListener('click',e=>{if(e.target.closest('[data-pf-demo-link]')&&panel.open)panel.close();});
+
+// Mega-Menü: öffnet per Klick, Maus oder Tastatur und schließt mit Escape.
+const megaTops=$$('[data-mm]'),megaHead=$('#kopf');
+if(megaTops.length){
+ const shade=document.body.appendChild(Object.assign(document.createElement('div'),{className:'mm-shade'}));
+ let timer;
+ const paneOf=b=>document.getElementById(b.getAttribute('aria-controls'));
+ const megaSet=btn=>{clearTimeout(timer);megaTops.forEach(b=>{const on=b===btn;b.setAttribute('aria-expanded',String(on));paneOf(b).classList.toggle('open',on)});shade.classList.toggle('on',!!btn)};
+ const current=()=>megaTops.find(b=>b.getAttribute('aria-expanded')==='true');
+ megaTops.forEach(b=>{
+  b.addEventListener('click',()=>megaSet(current()===b?null:b));
+  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(timer);timer=setTimeout(()=>megaSet(b),90)}});
+ });
+ megaHead.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){clearTimeout(timer);timer=setTimeout(()=>megaSet(null),220)}});
+ megaHead.addEventListener('pointerenter',()=>{if(current())clearTimeout(timer)});
+ megaHead.addEventListener('focusout',e=>{if(current()&&e.relatedTarget&&!megaHead.contains(e.relatedTarget))megaSet(null)});
+ document.addEventListener('keydown',e=>{const b=current();if(e.key==='Escape'&&b&&!panel.open){megaSet(null);b.focus()}});
+ document.addEventListener('click',e=>{if(current()&&(!megaHead.contains(e.target)||e.target.closest('.mega a,.mega [data-act]')))megaSet(null)});
+ matchMedia('(max-width:990px)').addEventListener('change',()=>megaSet(null));
+}
+// Teilen, Lesefortschritt, Kaufleiste, Nach-oben.
+function share(){
+ const data={title:document.title.replace(/^Vorschau · /,''),url:location.href},btn=$('[data-act="share"]');
+ const done=()=>{note('Link kopiert');if(btn){btn.textContent='Link kopiert';setTimeout(()=>{btn.textContent='Link teilen'},2400)}};
+ if(navigator.share)navigator.share(data).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(data.url).then(done,()=>note('Der Link ließ sich nicht kopieren'));
+}
+(()=>{
+ const story=$('.story-body'),bar=story&&document.body.appendChild(Object.assign(document.createElement('div'),{className:'progress'}));
+ if(bar)bar.setAttribute('aria-hidden','true');
+ const up=document.body.appendChild(document.createElement('button'));
+ const product=$('main .product [data-offer]'),id=product?.dataset.offer,model=models.find(m=>m.id===id);
+ let stick;
+ if(model){
+  const cta=offerButton(id),p=partner[id]||{},price=p.preis&&link(id)?esc(p.preis)+' beim Anbieter':model.type;
+  stick=document.createElement('aside');stick.className='stick';stick.setAttribute('aria-label',model.name+': zum Angebot');stick.inert=true;
+  stick.innerHTML='<div class="wrap stick-in"><img src="'+model.image+'" alt="" width="52" height="52"><span class="stick-name"><b>'+model.name+'</b><small>'+price+'</small></span>'+(cta?(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+cta:'<a class="text-btn sec" href="/vergleich/">Vergleichen</a><button class="button coral" data-act="finder">Passt sie zu mir?</button>')+'</div>';
+  document.body.insertBefore(stick,up);
+ }
+ up.className='totop';up.dataset.act='top';up.setAttribute('aria-label','Nach oben');up.innerHTML='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg>';
+ const foot=$('footer');let busy=false;
+ const paint=()=>{
+  busy=false;const y=scrollY,h=innerHeight;
+  megaHead?.classList.toggle('scrolled',y>8);
+  const nearEnd=foot.getBoundingClientRect().top<h-40;
+  up.classList.toggle('on',y>h*1.4&&!nearEnd);
+  if(bar){const r=story.getBoundingClientRect();bar.style.setProperty('--read',Math.min(1,Math.max(0,(h*.6-r.top)/r.height)).toFixed(3))}
+  if(stick){const on=product.getBoundingClientRect().bottom<0&&!nearEnd;if(on!==stick.classList.contains('on')){stick.classList.toggle('on',on);stick.inert=!on}}
+ };
+ addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(paint)}},{passive:true});
+ addEventListener('resize',paint);paint();
+})();
+// Filter-Chips: <button class="chip" data-filter="wert"> blendet [data-cat~="wert"] ein, "alle" zeigt alles.
+document.addEventListener('click',e=>{
+ const chip=e.target.closest('[data-filter]');if(!chip)return;
+ const scope=chip.closest('section')||document,value=chip.dataset.filter;let shown=0;
+ scope.querySelectorAll('[data-filter]').forEach(c=>c.setAttribute('aria-pressed',String(c===chip)));
+ scope.querySelectorAll('[data-cat]').forEach(el=>{const on=value==='alle'||el.dataset.cat.split(' ').includes(value);el.hidden=!on;if(on){shown++;el.classList.remove('reveal');void el.offsetWidth;el.classList.add('reveal')}});
+ note(shown+(shown===1?' Eintrag':' Einträge')+' angezeigt');
+});
