@@ -18,6 +18,7 @@ for(const f of walk(root).filter(f=>f.endsWith('index.html'))){
  let s=fs.readFileSync(f,'utf8');const url=domain+rel;
  s=s.replace(/<title>Vorschau · /,'<title>').replace('content="noindex,nofollow,noarchive"','content="index,follow"');
  s=s.replace(/<div class="pf-banner">/,'<div class="pf-banner" hidden>');
+ s=s.replace('content="/assets/teilen.jpg"','content="'+domain+'/assets/teilen.jpg"');
  if(!s.includes('rel="canonical"'))s=s.replace('<link rel="icon"','<link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"><link rel="icon"');
  if(!s.includes('application/ld+json')){
   const crumb=s.match(/<nav class="wrap crumb"[^>]*>([\s\S]*?)<\/nav>/);
