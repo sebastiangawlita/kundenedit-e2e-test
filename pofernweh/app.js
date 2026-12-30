@@ -309,7 +309,7 @@ function share(){
  if(model){
   const cta=offerButton(id),p=partner[id]||{},price=p.preis&&link(id)?esc(p.preis)+' beim Anbieter':model.type;
   stick=document.createElement('aside');stick.className='stick';stick.setAttribute('aria-label',model.name+': zum Angebot');stick.inert=true;
-  stick.innerHTML='<div class="wrap stick-in"><img src="'+model.image+'" alt="" width="52" height="52"><span class="stick-name"><b>'+model.name+'</b><small>'+price+'</small></span>'+(cta?(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+cta:'<a class="text-btn sec" href="/vergleich/">Vergleichen</a><button class="button coral" data-act="finder">Passt sie zu mir?</button>')+'</div>';
+  stick.innerHTML='<div class="wrap stick-in"><img src="'+model.image+'" alt="" width="52" height="52"><span class="stick-name"><b>'+model.name+'</b><small>'+price+'</small></span>'+(cta?(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+cta:'<a class="text-btn sec" href="/vergleich/">Vergleichen</a><button class="button coral" data-act="finder">Passt das zu mir?</button>')+'</div>';
   document.body.insertBefore(stick,up);
  }
  up.className='totop';up.dataset.act='top';up.setAttribute('aria-label','Nach oben');up.innerHTML='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg>';

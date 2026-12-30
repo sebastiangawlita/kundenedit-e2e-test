@@ -22,7 +22,16 @@ for(const [id] of mitLink){
  const re=new RegExp('Entwurf (des|der|für die|für den) '+name+'|'+name+'s?(?:(?!Tropenstrahl|Reisewelle|Handwelle)[^.<"]){0,60}(ist|als) (unser |ein |der )?Entwurf');
  const eigene=read('produkte/'+id+'/index.html').split('<section class="wrap subrows"')[0].replace(/alt="[^"]*"/g,m=>m.includes(name)?m:'');
  if(/Entwurf|noch offen|noch erprobt|noch nicht festgelegt/.test(eigene))offen.push('produkte/'+id+'/: Seite nennt das Modell noch Entwurf, obwohl ein Partnerlink eingetragen ist');
- for(const f of alle(root)){const t=fs.readFileSync(f,'utf8');if(re.test(t)||zusatz[id]?.test(t))offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf');}
+ const reise=id!=='tropenstrahl';
+ for(const f of alle(root)){
+  const t=fs.readFileSync(f,'utf8');
+  // Jeder Textblock (Karte, Frage, Listenpunkt, Zeile), der das Modell nennt und noch von Entwurf oder offenen Daten spricht.
+  const block=t.slice(t.indexOf('<main')).split(/<(?=a |article|li|details|tr|section|p[ >])/).some(c=>{
+   const x=c.replace(/<[^>]+>/g,' ');
+   return (x.includes(name)||(reise&&/[Bb]eide|Reisebidets plant/.test(x)))&&/Entw[uü]rf|in Planung|noch offen|noch nicht fest|zum Anbieter folg|schon zu kaufen/.test(x);
+  });
+  if(re.test(t)||zusatz[id]?.test(t)||block)offen.push(path.relative(root,f)+': beschreibt '+name+' noch als Entwurf');
+ }
 }
 if(mitLink.length)for(const f of alle(root))if(/drei (PoFernweh-E|Produkte)ntwürfe|(drei|[Aa]lle|[Bb]eide)[^.<"]{0,25}Modelle sind (noch )?Entwürfe/.test(fs.readFileSync(f,'utf8')))offen.push(path.relative(root,f)+': nennt alle Modelle noch Entwürfe');
 if(mitLink.length>=3)for(const f of alle(root))if(/[Ee]ntw[uü]rf/.test(fs.readFileSync(f,'utf8')))offen.push(path.relative(root,f)+': spricht noch von Entwürfen, obwohl alle Modelle verlinkt sind');

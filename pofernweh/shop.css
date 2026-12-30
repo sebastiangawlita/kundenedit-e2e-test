@@ -914,3 +914,7 @@ a.a-tile:hover{box-shadow:0 10px 0 -4px #04212622}
 @keyframes rg-dot{from{scale:0}}
 @keyframes rg-float{from{translate:0 -4px}to{translate:0 5px}}
 @media(max-width:760px){.story-grid aside.cta-box{padding:26px 22px 28px;border:0}}
+/* Runde 6/7 */
+@media(max-width:640px){.stick-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px}.stick-name{grid-row:1/span 2}.stick .ad-tag{grid-column:2;justify-self:end;font-size:.7rem;line-height:1}.stick .button{grid-column:2}}
+.story-body section>p+p{margin-top:.85em}
+.mega-card:not(.tropenstrahl) .mega-img img{width:86%;height:86%}
