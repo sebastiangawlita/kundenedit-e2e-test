@@ -67,7 +67,7 @@ export default [
     const z = await q(`select w.*, b.partner_id, b.status from widerruf w left join bestellung b on b.id = w.bestellung_id where ($1::bigint is null or b.partner_id = $1) order by w.id desc limit ${PRO_SEITE + 1} offset ${(s - 1) * PRO_SEITE}`, [ctx.partnerId]);
     return ctx.seite('Widerrufe', html`<p>${ctx.admin ? 'Widerrufe, die Kunden über PoFernweh erklärt haben. Ohne passende Bestellung musst du sie selbst dem Händler weitergeben.' : 'Diese Kunden haben über PoFernweh widerrufen. Trag den Widerruf bei der Bestellung ein, sobald du ihn bearbeitest.'}</p>
 ${z.length ? tabelle([['Eingang', w => zeit(w.eingang_am)], ['Bestellung', w => w.bestellung_id ? html`<a href="/bestellungen/${w.bestellung_id}">${w.nummer}</a>` : html`${w.nummer} <b>nicht gefunden</b>`], ['Name', w => w.name], ['E-Mail', w => w.email], ['Umfang', w => w.umfang || 'ganze Bestellung'],
-    ['Stand', w => w.erledigt_am ? 'Erledigt' : html`<form method="post" action="/widerrufe/${w.id}/erledigt"><button class="knopf zweit">Erledigt</button></form>`]], z.slice(0, PRO_SEITE)) : leer('Noch keine Widerrufe.')}${blaettern(ctx, z.length > PRO_SEITE)}`);
+    ['Stand', w => w.erledigt_am ? 'Erledigt' : html`<form method="post" action="/widerrufe/${w.id}/erledigt"><button class="knopf zweit">Als erledigt markieren</button></form>`]], z.slice(0, PRO_SEITE)) : leer('Noch keine Widerrufe.')}${blaettern(ctx, z.length > PRO_SEITE)}`);
   }],
   ['POST', '/widerrufe/:id/erledigt', 'nutzer', async (ctx, id) => {
     const [w] = await q('update widerruf w set erledigt_am = now() where id = $1 and erledigt_am is null and ($2::bigint is null or exists (select 1 from bestellung b where b.id = w.bestellung_id and b.partner_id = $2)) returning nummer', [id, ctx.partnerId]);
