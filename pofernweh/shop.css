@@ -963,3 +963,78 @@ html:has(.stick.on){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}
 html:has(.stick){scroll-padding-bottom:calc(var(--stick-h,112px) + 18px)}
 /* Runde 10 */
 .wrap table td,.wrap table th{hyphens:manual}
+/* Feinschliff */
+/* Typografie */
+h1,h2,h3{text-wrap:balance}
+p,li,dd,dt,summary,figcaption{text-wrap:pretty}
+.price,.pf-detail dd,.a-side dd,.compare td,.read-time,.progress-txt,.sum{font-variant-numeric:tabular-nums}
+::selection{background:var(--coral);color:var(--ink)}
+/* Sprunglink */
+.skip:focus{top:12px;left:12px;z-index:95;padding:13px 22px;border:2px solid var(--ink);border-radius:100px;background:var(--ink);color:var(--cream);font-weight:700;line-height:1.2;box-shadow:0 4px var(--coral);outline-offset:3px}
+main:focus{outline:none}
+/* Fokus */
+:is([tabindex="0"],video,input,select,textarea):focus-visible{outline:3px solid #087f82;outline-offset:5px}
+.cta-box :focus-visible,.compare thead th:nth-child(2) :focus-visible,.kit-photo :focus-visible,.stage :focus-visible,.viewer video:focus-visible{outline-color:var(--coral)}
+.viewer :focus-visible,.stage :focus-visible,.fill-scene :focus-visible,.kit-photo :focus-visible,.plug-view:focus-visible{outline-offset:2px}
+.thumbs button:focus-visible{outline-offset:3px}
+summary:focus-visible{outline-offset:2px;border-radius:6px}
+.pf-banner a:focus-visible,.mega-cols a:focus-visible,.f-cols :focus-visible,.toc a:focus-visible,.crumb a:focus-visible{outline-offset:3px;border-radius:4px}
+.mega-card:focus-visible,.mega-feature:focus-visible,.model-card:focus-visible,.article-card:focus-visible,.rg-feature:focus-visible,a.a-tile:focus-visible,.b-pick:focus-visible{border-radius:24px}
+/* Aufklapper */
+summary:after,details[open] summary:after{content:'';flex:none;width:15px;height:15px;margin:0 1px;font-size:0;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+details[open] summary:after{background-size:100% 2px,2px 0;rotate:180deg}
+/* Textlinks */
+.crumb a{text-decoration:underline transparent;text-underline-offset:4px}
+.mega-card b{text-decoration:underline transparent 2px;text-underline-offset:5px}
+/* gedrückt */
+.round:active,.media-btn:active,.totop:active,.kit-item:active,.room-choices button:active,.menu:active{scale:.94}
+.answer:active{scale:.985}
+.mega-tile:active{transform:translateY(2px);box-shadow:0 1px var(--ink)}
+.text-btn:active,.f-cols :is(a,button):active,.mega-cols a:active,.rg-q a:active{opacity:.72}
+@media(prefers-reduced-motion:no-preference){
+ summary:after{transition:rotate .32s cubic-bezier(.17,.72,.21,1),background-size .22s}
+ summary{transition:color .2s}
+ .text-btn,.mega-all,.legal p a,.ad-note a,.hero-note a,.mnav-foot a,.pf-banner a{transition:text-underline-offset .2s,color .2s,text-decoration-color .2s}
+ .crumb a,.mega-card b{transition:text-decoration-color .2s,color .2s}
+ .round,.media-btn,.kit-item,.room-choices button,.answer,.menu{transition:transform .19s,box-shadow .19s,background .19s,color .19s,border-color .19s,scale .15s}
+ .thumbs button:after{transition:border-color .18s}
+}
+@media(hover:hover){
+ summary:hover{color:#006d71}
+ .text-btn:hover,.mega-all:hover{text-underline-offset:8px}
+ :is(.legal p a:not(.button),.ad-note a,.hero-note a,.mnav-foot a,.pf-banner a):hover{text-decoration-color:var(--coral)}
+ .crumb a:hover{color:var(--deep);text-decoration-color:currentColor}
+ .mega-card:hover b{text-decoration-color:var(--coral)}
+ .thumbs button[aria-pressed=false]:hover:after{border-color:#00474e66}
+}
+/* Touch: kein hängender Hover */
+@media(hover:none){
+ .button.coral:hover:not(:active){transform:none;background:var(--coral);box-shadow:0 4px var(--ink)}
+ footer.fx .button.coral:hover:not(:active),.cta-box .button.coral:hover:not(:active){box-shadow:0 4px var(--cream)}
+ .button.coral:hover:before{translate:-110% 0;transition:none}
+ .model-card:hover,.article-card:hover,.rg-feature:hover{translate:none;box-shadow:none}
+ .chip:hover:not(:active){transform:none}
+ .step-grid li:hover img,.finder:hover img,.facts li:hover svg,.brand:hover img{transform:none}
+}
+/* Tippflächen */
+@media(max-width:990px){.menu{width:44px}}
+@media(max-width:760px){.brand{min-height:44px}.room-choices button{min-height:44px}.nf-links .text-btn{min-height:44px}}
+/* 404 */
+.nf-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:6px}
+/* Druck */
+@media print{
+ @page{margin:16mm}
+ html{scroll-padding:0}
+ body{display:block;min-height:0;font-size:11pt}
+ *,*:before,*:after{color:#000!important;background:#fff!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+ #kopf,.pf-banner,.skip,.f-cta,.f-word,.f-up,.stick,.totop,.readbar,.mm-shade,dialog,video,.chips,.share,.landscape,.wave,.zoom,.media-btn,.thumbs,.watch,.fill-expand,.fill-scene .round,.kit-play,#announce{display:none!important}
+ .hero-core{min-height:0;padding-block:0 24px}.pitch,.hero .pitch{animation:none!important;opacity:1!important;transform:none!important}
+ .section,.subrows,.collection,.travel-section,.a-how{padding-block:22px}
+ .b-group-head,.gallery{position:static}
+ footer.fx{border-top:1px solid #000;overflow:visible}.f-grid{padding-block:18px}
+ h1,h2,h3{break-after:avoid}img,li,details,.model-card,.article-card,.a-tile,tr{break-inside:avoid}
+ details::details-content{content-visibility:visible!important;block-size:auto!important}
+ summary:after{display:none}
+ a{text-decoration:none}
+ main a[href^="http"]:after{content:" (" attr(href) ")";font-weight:400;font-size:.85em;overflow-wrap:anywhere}
+}
