@@ -71,7 +71,7 @@
     <div class="head"><h2>Vor dem Kauf prüfen</h2><a class="link" href="#passpruefung">Zur Passprüfung</a></div>
     <ol>
       <li><strong>Lochabstand 14 bis 19 cm</strong><span class="muted">Gemessen zwischen den beiden Schrauben des WC-Sitzes.</span></li>
-      <li><strong>Sichtbares Eckventil</strong><span class="muted">Sitzt der Spülkasten in der Wand, brauchen Sie zusätzlich das Anschluss-Set Unterputz.</span></li>
+      <li><strong>Sichtbares Eckventil</strong><span class="muted">Sitzt der Spülkasten in der Wand, brauchen Sie in der Regel zusätzlich das Anschluss-Set Unterputz.</span></li>
       <li><strong>10 cm Platz rechts</strong><span class="muted">So weit steht das Bedienteil über die Keramik hinaus.</span></li>
     </ol>
   </div></div>
@@ -98,7 +98,12 @@
   <section class="sec" id="vergleich"><div class="wrap">
     <div class="sechead"><div><span class="label">Vergleich</span><h2>Welches Bidet passt zu Ihnen?</h2></div></div>
     <div class="finder">
-      <div class="panel" id="finder"></div>
+      <div class="panel" id="finder">
+        <span class="label">Produktfinder</span>
+        <h3>In höchstens drei Fragen zum passenden Modell</h3>
+        <div class="stack" id="finder-q"></div>
+        <div class="result" id="finder-result" role="status"></div>
+      </div>
       <div class="panel" id="passpruefung">
         <span class="label">Passprüfung</span>
         <h3>Passt es auf Ihr WC?</h3>
@@ -130,12 +135,13 @@
           <td><button class="link" type="button" data-add="hand" aria-label="Handbrause-Set in den Warenkorb">In den Warenkorb</button></td></tr>
       </tbody>
     </table></div>
+    <p class="fine tablenote">Alle Preise inkl. MwSt. Handbrause-Set zzgl. 4,90 € <a href="#versand">Versand</a>, die anderen drei Modelle versandkostenfrei.</p>
   </div></section>
 
   <div class="service"><div class="wrap"><ul>
     <li><strong>Passt auf die meisten WCs</strong><span>Lochabstand 14 bis 19 cm, Wasserdruck 0,7 bis 7,5 bar</span></li>
     <li><strong>30 Tage Rückgabe</strong><span>auch nach der Montage, Rücksendung kostenlos</span></li>
-    <li><strong>Ersatzteile einzeln bestellbar</strong><span>Düse, Schlauch und Dichtungen</span></li>
+    <li><strong>Ersatzteile auf Anfrage</strong><span>Düse, Schlauch und Dichtungen einzeln erhältlich. <a href="#kontakt">Kontakt</a></span></li>
     <li><strong>Versand ab 49 € frei</strong><span>darunter 4,90 €, Lieferung nur innerhalb Deutschlands</span></li>
   </ul></div></div>
 
@@ -144,14 +150,19 @@
     <div class="calc">
       <div class="left">
         <div class="fields">
-          <div class="field"><label for="c-pers">Personen im Haushalt</label><input id="c-pers" type="text" inputmode="numeric" autocomplete="off" value="2"></div>
-          <div class="field"><label for="c-rolls">Rollen pro Person und Woche</label><input id="c-rolls" type="text" inputmode="decimal" autocomplete="off" value="2"></div>
-          <div class="field"><label for="c-price">Preis pro Rolle in €</label><input id="c-price" type="text" inputmode="decimal" autocomplete="off" value="0,45"></div>
-          <div class="field"><label for="c-save">Weniger Papier in %</label><input id="c-save" type="text" inputmode="numeric" autocomplete="off" value="50"></div>
+          <div class="field"><label for="c-pers">Personen im Haushalt</label><input id="c-pers" type="text" inputmode="numeric" autocomplete="off" aria-describedby="c-pers-h" value="2"><span class="hint" id="c-pers-h"></span></div>
+          <div class="field"><label for="c-rolls">Rollen pro Person und Woche</label><input id="c-rolls" type="text" inputmode="decimal" autocomplete="off" aria-describedby="c-rolls-h" value="2"><span class="hint" id="c-rolls-h"></span></div>
+          <div class="field"><label for="c-price">Preis pro Rolle in €</label><input id="c-price" type="text" inputmode="decimal" autocomplete="off" aria-describedby="c-price-h" value="0,45"><span class="hint" id="c-price-h"></span></div>
+          <div class="field"><label for="c-save">Weniger Papier in %</label><input id="c-save" type="text" inputmode="numeric" autocomplete="off" aria-describedby="c-save-h" value="50"><span class="hint" id="c-save-h"></span></div>
         </div>
         <p class="fine">Die Voreinstellungen sind Annahmen. Tragen Sie Ihre eigenen Werte ein. Etwas Papier oder ein Handtuch zum Abtrocknen brauchen Sie weiterhin.</p>
       </div>
-      <div class="panel" id="calc-out"></div>
+      <div class="panel" id="calc-out">
+        <span class="label">Ihre Ersparnis pro Jahr</span>
+        <p class="big num" id="calc-sum" role="status"></p>
+        <div class="stack" id="calc-detail"></div>
+        <a class="link" href="#produkt-eins">Aufsatz Eins ansehen</a>
+      </div>
     </div>
   </div></section>
 
@@ -159,15 +170,15 @@
     <div class="sechead"><div><span class="label">Ratgeber</span><h2>Vor dem Kauf gut informiert</h2></div><a class="link" href="ratgeber/index.html">Alle Beiträge</a></div>
     <div class="posts">
       <a class="post" href="ratgeber/bidet-arten-vergleich.html"><span class="label">4 Minuten Lesezeit</span><h3>Aufsatz, Dusch-WC oder Handbrause: Was passt zu wem?</h3><p>Vier Bauarten, ein Ziel. Worin sie sich bei Einbau, Komfort und Preis unterscheiden.</p></a>
-      <a class="post" href="ratgeber/passt-ein-bidet-auf-mein-wc.html"><span class="label">3 Minuten Lesezeit</span><h3>Passt ein Bidet-Aufsatz auf mein WC? In zwei Minuten gemessen</h3><p>Drei Maße und ein Blick auf das Eckventil genügen, um vor dem Kauf sicher zu sein.</p></a>
-      <a class="post" href="ratgeber/bidet-in-der-mietwohnung.html"><span class="label">3 Minuten Lesezeit</span><h3>Bidet in der Mietwohnung: Was Sie wissen sollten</h3><p>Kein Bohren, kein Umbau, beim Auszug in Minuten entfernt. Worauf es trotzdem ankommt.</p></a>
+      <a class="post" href="ratgeber/passt-ein-bidet-auf-mein-wc.html"><span class="label">3 Minuten Lesezeit</span><h3>Passt ein Bidet-Aufsatz auf mein WC? In zwei Minuten gemessen</h3><p>Vier kurze Prüfungen genügen, um vor dem Kauf sicher zu sein.</p></a>
+      <a class="post" href="ratgeber/bidet-in-der-mietwohnung.html"><span class="label">4 Minuten Lesezeit</span><h3>Bidet in der Mietwohnung: Was Sie wissen sollten</h3><p>Kein Bohren, kein Umbau, beim Auszug in Minuten entfernt. Worauf es trotzdem ankommt.</p></a>
     </div>
   </div></section>
 
   <section class="sec" id="fragen"><div class="wrap faqgrid">
     <div><span class="label">Fragen</span><h2>Gut zu wissen</h2></div>
     <div class="faq">
-      <details><summary>Passt der Aufsatz auf mein WC?</summary><p>Auf die meisten Stand- und Wand-WCs mit zwei Befestigungsschrauben im Abstand von 14 bis 19 cm. Sitzt der Spülkasten in der Wand, brauchen Sie zusätzlich das Anschluss-Set Unterputz. Die <a href="#passpruefung">Passprüfung</a> zeigt, worauf es ankommt.</p></details>
+      <details><summary>Passt der Aufsatz auf mein WC?</summary><p>Auf die meisten Stand- und Wand-WCs mit zwei Befestigungsschrauben im Abstand von 14 bis 19 cm. Sitzt der Spülkasten in der Wand, brauchen Sie in der Regel zusätzlich das Anschluss-Set Unterputz. Die <a href="#passpruefung">Passprüfung</a> zeigt, worauf es ankommt.</p></details>
       <details><summary>Ist kaltes Wasser nicht unangenehm?</summary><p>Die meisten empfinden es als frisch, nicht als kalt, weil der Strahl fein ist und nur wenige Sekunden läuft. Wer es wärmer möchte, wählt den Aufsatz Duo oder den Dusch-WC-Sitz Komfort.</p></details>
       <details><summary>Darf ich das in einer Mietwohnung montieren?</summary><p>In der Regel ja. Der Aufsatz wird nur zwischengeschraubt und lässt sich beim Auszug in wenigen Minuten spurlos entfernen. Kleben Sie den Halter des Handbrause-Sets, statt zu bohren. Wenn Ihr Mietvertrag Sanitäranlagen ausdrücklich regelt, fragen Sie kurz bei der Hausverwaltung nach.</p></details>
       <details><summary>Wie hygienisch ist die Düse?</summary><p>Die Düse liegt geschützt hinter einer Blende und fährt nur beim Benutzen aus. Über die Reinigungsstellung am Regler spülen Sie sie mit frischem Wasser durch. Ein Rückflussverhinderer ist eingebaut. [Herstellerangabe zur Absicherung nach DIN EN 1717 ergänzen]</p></details>
@@ -190,6 +201,7 @@
 <dialog class="cart" id="cart" aria-labelledby="cart-title">
   <header><h2 id="cart-title">Warenkorb</h2><button class="x" id="cart-close" type="button">Schließen</button></header>
   <div class="items" id="cart-items"></div>
+  <p class="sr" id="cart-live" aria-live="polite"></p>
   <div class="foot" id="cart-foot"></div>
 </dialog>
 
@@ -237,12 +249,13 @@ const WHY = {
   eins:'Ohne Strom und ohne Warmwasseranschluss, in etwa 15 Minuten montiert.',
   duo:'Warmes Wasser ohne Steckdose: Der Aufsatz holt es vom Anschluss am Waschbecken. Dafür sollte das Waschbecken in der Nähe des WCs sein.',
   sitz:'Warmes Wasser, beheizter Sitz und Warmluft. Die Steckdose neben dem WC haben Sie bereits.',
-  hand:'Frei führbar, mit Absperrventil am T-Stück. Der Halter klebt oder schraubt an der Wand.',
+  hand:'Frei führbar, mit Absperrventil am T-Stück. Der Halter wird an die Wand geklebt oder geschraubt.',
   reise:'450 ml, faltbar und ohne Anschluss nutzbar.'
 };
 const LIM = {pers:[1,12], rolls:[0,10], price:[0,3], save:[0,100]};
 const CALC = {'c-pers':'pers', 'c-rolls':'rolls', 'c-price':'price', 'c-save':'save'};
 const DEFAULT_CALC = {pers:'2', rolls:'2', price:'0,45', save:'50'};
+const HINT = {pers:'Bitte 1 bis 12 eintragen.', rolls:'Bitte 0 bis 10 eintragen.', price:'Bitte 0 bis 3 eintragen.', save:'Bitte 0 bis 100 eintragen.'};
 
 let state = {cart:{}, filter:'Alle', notice:false, finder:{}, fit:'', tank:'', calc:{...DEFAULT_CALC}};
 const $ = id => document.getElementById(id);
@@ -295,12 +308,11 @@ function renderFinder(){
   const f = state.finder;
   const shown = FQ.filter(q => q.k === 'use' || (q.k === 'warm' && f.use === 'home') || (q.k === 'power' && f.use === 'home' && f.warm === 'yes'));
   const p = BY_ID[pick()], duo = BY_ID.duo;
-  $('finder').innerHTML = '<span class="label">Produktfinder</span><h3>In höchstens drei Fragen zum passenden Modell</h3>' +
-    shown.map(q => `<fieldset class="q"><legend>${q.q}</legend><div class="opts">${q.o.map(o => `<button class="opt" type="button" data-fq="${q.k}" data-fv="${o[0]}" aria-pressed="${f[q.k] === o[0]}">${o[1]}</button>`).join('')}</div></fieldset>`).join('') +
-    '<div class="result" role="status">' + (p
-      ? `<span class="label">Unsere Empfehlung</span><h3>${p.name}</h3><p class="muted">${WHY[p.id]}</p><p><span class="num">${eur.format(p.price)}</span> <span class="fine">${shipNote(p)}</span></p><button class="btn solid" type="button" data-add="${p.id}">In den Warenkorb</button>` +
-        (p.id === 'sitz' ? `<p class="alt">Günstigere Alternative: ${duo.name} für ${eur.format(duo.price)}, warmes Wasser vom Waschbecken, ohne Strom. <button class="link" type="button" data-add="duo">${duo.name} in den Warenkorb</button></p>` : '')
-      : '<p class="muted">Ihre Empfehlung erscheint hier, sobald Sie die Fragen beantwortet haben.</p>') + '</div>';
+  $('finder-q').innerHTML = shown.map(q => `<fieldset class="q"><legend>${q.q}</legend><div class="opts">${q.o.map(o => `<button class="opt" type="button" data-fq="${q.k}" data-fv="${o[0]}" aria-pressed="${f[q.k] === o[0]}">${o[1]}</button>`).join('')}</div></fieldset>`).join('');
+  $('finder-result').innerHTML = p
+    ? `<span class="label">Unsere Empfehlung</span><h3>${p.name}</h3><p class="muted">${WHY[p.id]}</p><p><span class="num">${eur.format(p.price)}</span> <span class="fine">${shipNote(p)}</span></p><button class="btn solid" type="button" data-add="${p.id}">In den Warenkorb</button>` +
+      (p.id === 'sitz' ? `<p class="alt">Günstigere Alternative: ${duo.name} für ${eur.format(duo.price)}, warmes Wasser vom Waschbecken, ohne Strom. <span class="fine">${shipNote(duo)}</span><br><button class="link" type="button" data-add="duo">${duo.name} in den Warenkorb</button></p>` : '')
+    : '<p class="muted">Ihre Empfehlung erscheint hier, sobald Sie die Fragen beantwortet haben.</p>';
 }
 function renderFit(){
   const raw = String(state.fit).trim(), v = num(raw), out = [];
@@ -310,19 +322,30 @@ function renderFit(){
     else out.push('<p>Das liegt außerhalb des Standardmaßes von 14 bis 19 cm. <a href="#kontakt">Schreiben Sie uns</a> das Maß, wir prüfen eine Lösung. Handbrause-Set und Reisebidet passen unabhängig davon.</p>');
   }
   if (state.tank === 'visible') out.push('<p>Bei einem sichtbaren Spülkasten sitzt das Eckventil neben oder hinter dem WC. Das mitgelieferte T-Stück passt an Gewinde mit 3/8 Zoll.</p>');
-  if (state.tank === 'wall') out.push(`<p>Bei einem Spülkasten in der Wand brauchen Sie zusätzlich das Anschluss-Set Unterputz für ${eur.format(BY_ID.unterputz.price)}. Die Montage dauert dann etwa 30 Minuten.</p><button class="link" type="button" data-add="unterputz">Anschluss-Set in den Warenkorb</button>`);
+  if (state.tank === 'wall') out.push(`<p>Bei einem Spülkasten in der Wand brauchen Sie in der Regel zusätzlich das Anschluss-Set Unterputz für ${eur.format(BY_ID.unterputz.price)} <span class="fine">(${shipNote(BY_ID.unterputz)})</span>. Die Montage dauert dann etwa 30 Minuten.</p><button class="link" type="button" data-add="unterputz">Anschluss-Set in den Warenkorb</button>`);
   $('fit-out').innerHTML = out.join('');
   document.querySelectorAll('[data-tank]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tank === state.tank));
 }
 function renderCalc(){
-  const n = k => { const v = num(state.calc[k]); return Number.isFinite(v) ? Math.min(LIM[k][1], Math.max(LIM[k][0], v)) : 0; };
-  const rolls = n('pers') * n('rolls') * 52, saved = rolls * n('save') / 100, money = saved * n('price');
+  const val = {}; let bad = false, empty = false;
+  for (const id in CALC) {
+    const k = CALC[id], raw = String(state.calc[k]).trim(), v = num(raw);
+    const ok = /^[0-9]+([.,][0-9]+)?$/.test(raw) && v >= LIM[k][0] && v <= LIM[k][1];
+    if (raw === '') empty = true; else if (!ok) bad = true;
+    $(id).setAttribute('aria-invalid', raw !== '' && !ok);
+    $(id + '-h').textContent = raw !== '' && !ok ? HINT[k] : '';
+    val[k] = ok ? v : 0;
+  }
+  const rolls = val.pers * val.rolls * 52, saved = rolls * val.save / 100, money = saved * val.price;
   const months = money > 0 ? Math.ceil(BY_ID.eins.price / (money / 12)) : 0;
-  $('calc-out').innerHTML = '<span class="label">Ihre Ersparnis pro Jahr</span><p class="big num" role="status">' + eur.format(money) + '</p>' +
-    (rolls > 0 ? `<p>${Math.round(saved)} von ${Math.round(rolls)} Rollen weniger.</p>` : '<p>Bitte tragen Sie Ihre Werte ein.</p>') +
-    (months && months <= 120 ? `<p class="muted">Der Aufsatz Eins für ${eur.format(BY_ID.eins.price)} hat sich damit nach etwa ${months} ${months === 1 ? 'Monat' : 'Monaten'} bezahlt.</p>` : '') +
-    '<a class="link" href="#produkt-eins">Aufsatz Eins ansehen</a>';
+  const sum = bad || empty ? '–' : eur.format(money);
+  if ($('calc-sum').textContent !== sum) $('calc-sum').textContent = sum;
+  $('calc-detail').innerHTML = bad ? '<p>Bitte prüfen Sie die markierten Felder.</p>'
+    : empty || !(rolls > 0) ? '<p>Bitte tragen Sie Ihre Werte ein.</p>'
+    : `<p>${Math.round(saved)} Rollen weniger im Jahr (von ${Math.round(rolls)}).</p>` +
+      (months && months <= 120 ? `<p class="muted">Der Aufsatz Eins für ${eur.format(BY_ID.eins.price)} (inkl. MwSt., versandkostenfrei) hat sich damit nach etwa ${months} ${months === 1 ? 'Monat' : 'Monaten'} bezahlt.</p>` : '');
 }
+let cartTotal = 0, cartCount = 0;
 function renderCart(){
   const lines = PRODUCTS.filter(p => state.cart[p.id] > 0).map(p => ({p, n: state.cart[p.id]}));
   const count = lines.reduce((s, l) => s + l.n, 0);
@@ -330,23 +353,26 @@ function renderCart(){
   const ship = !count || sub >= FREE_FROM ? 0 : SHIPPING;
   const total = sub + ship, missing = FREE_FROM - sub, reise = BY_ID.reise;
   const cross = ship && !state.cart.reise && reise.price >= missing;
+  cartTotal = total; cartCount = count;
   try { localStorage.setItem(STORE, JSON.stringify(state.cart)); } catch (e) {}
   $('cart-count').textContent = count;
   $('cart-items').innerHTML = count ? lines.map(l => `
     <div class="item">
       <strong>${l.p.name}</strong><span class="num">${eur.format(l.n * l.p.price)}</span>
-      <span class="qty"><button type="button" data-dec="${l.p.id}" aria-label="${l.p.name}: Menge verringern">−</button><span class="num" aria-label="Menge ${l.n}">${l.n}</span><button type="button" data-inc="${l.p.id}" aria-label="${l.p.name}: Menge erhöhen">+</button></span>
+      <span class="qty"><button type="button" data-dec="${l.p.id}" aria-label="${l.p.name}: Menge verringern">−</button><span class="num" aria-label="Menge ${l.n}">${l.n}</span><button type="button" data-inc="${l.p.id}" aria-label="${l.p.name}: Menge erhöhen" aria-disabled="${l.n >= MAX_QTY}">+</button></span>
       <button class="x" type="button" data-del="${l.p.id}" aria-label="${l.p.name} entfernen">Entfernen</button>
-    </div>`).join('') : '<p class="empty">Ihr Warenkorb ist leer.</p>';
+      ${l.n >= MAX_QTY ? `<span class="fine cap">Höchstmenge ${MAX_QTY} Stück.</span>` : ''}
+    </div>`).join('') + `<div class="extras">
+      ${cross ? `<div class="cross"><span>Für unterwegs: ${reise.name} für ${eur.format(reise.price)} inkl. MwSt. Der Versand von ${eur.format(SHIPPING)} entfällt dann.</span><button class="link" type="button" data-add="reise">Hinzufügen</button></div>` : ''}
+      <p class="fine">30 Tage Rückgabe, auch nach der Montage. Versand mit DHL, Lieferzeit 2 bis 4 Werktage.</p>
+    </div>` : '<p class="empty">Ihr Warenkorb ist leer.</p>';
   $('cart-foot').innerHTML = count ? `
     <div class="row"><span>Zwischensumme</span><span class="num">${eur.format(sub)}</span></div>
     <div class="row"><span>Versand (Deutschland)</span><span class="num">${ship ? eur.format(ship) : 'kostenlos'}</span></div>
     ${ship ? `<div class="bar" aria-hidden="true"><i style="width:${Math.round(sub / FREE_FROM * 100)}%"></i></div><p class="fine">Noch ${eur.format(missing)} bis zum kostenlosen Versand.</p>` : ''}
-    ${cross ? `<div class="cross"><span>Für unterwegs: ${reise.name} für ${eur.format(reise.price)}. Der Versand von ${eur.format(SHIPPING)} entfällt dann.</span><button class="link" type="button" data-add="reise">Hinzufügen</button></div>` : ''}
     <div class="row total"><span>Gesamtsumme</span><span class="num">${eur.format(total)}</span></div>
     <p class="fine">inkl. ${eur.format(total - total / (1 + VAT))} MwSt. (19 %)</p>
     <button class="btn solid block" type="button" id="checkout">Zur Kasse</button>
-    <p class="fine">30 Tage Rückgabe, auch nach der Montage. Versand mit DHL, Lieferzeit 2 bis 4 Werktage.</p>
     ${state.notice ? '<p class="msg" role="status">Demo-Shop: Die Kasse ist noch nicht angebunden. Es wurde nichts bestellt.</p>' : ''}` : '';
 }
 function render(){ renderChips(); renderGrid(); renderCart(); renderFinder(); renderFit(); renderCalc(); }
@@ -357,14 +383,21 @@ function openCart(){
   document.documentElement.style.overflow = 'hidden';
 }
 function closeCart(){ if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); onClosed(); } }
-function onClosed(){ document.documentElement.style.overflow = ''; state.notice = false; }
+function onClosed(){
+  document.documentElement.style.overflow = '';
+  state.notice = false; renderCart();
+  if (location.hash === '#warenkorb') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
 dlg.addEventListener('close', onClosed);
 dlg.addEventListener('click', e => { if (e.target === dlg) closeCart(); });
 
 function setQty(id, n){
   if (!BY_ID[id]) return;
+  const capped = n > MAX_QTY;
   if (n <= 0) delete state.cart[id]; else state.cart[id] = Math.min(n, MAX_QTY);
   state.notice = false; renderCart();
+  $('cart-live').textContent = (n <= 0 ? `${BY_ID[id].name} entfernt.` : `${BY_ID[id].name}: Menge ${state.cart[id]}.${capped ? ` Höchstmenge ${MAX_QTY} erreicht.` : ''}`) +
+    (cartCount ? ` Gesamtsumme ${eur.format(cartTotal)}.` : ' Der Warenkorb ist leer.');
 }
 const focusFirst = (...sels) => { for (const s of sels) { const el = document.querySelector(s); if (el) { el.focus(); return; } } };
 
@@ -392,16 +425,19 @@ document.addEventListener('click', e => {
   else if (d.del) { setQty(d.del, 0); focusFirst('#cart-items [data-del]', '#cart-close'); }
   else if (t.id === 'cart-open') openCart();
   else if (t.id === 'cart-close') closeCart();
-  else if (t.id === 'checkout') { state.notice = true; renderCart(); focusFirst('#checkout'); }
+  else if (t.id === 'checkout') {
+    state.notice = true; renderCart(); focusFirst('#checkout');
+    const m = document.querySelector('#cart-foot .msg'); if (m) m.scrollIntoView({block:'nearest'});
+  }
 });
 document.addEventListener('input', e => {
   const id = e.target.id;
-  if (id === 'fit-cm') { state.fit = e.target.value.slice(0, 8); renderFit(); }
-  else if (CALC[id]) { state.calc[CALC[id]] = e.target.value.slice(0, 8); renderCalc(); }
+  if (id === 'fit-cm') { state.fit = e.target.value.trim().slice(0, 8); renderFit(); }
+  else if (CALC[id]) { state.calc[CALC[id]] = e.target.value.trim().slice(0, 8); renderCalc(); }
 });
 
-function onHash(){
-  const id = decodeURIComponent(location.hash.slice(1));
+function onHash(instant){
+  let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
   if (!id) return;
   if (id === 'warenkorb') { openCart(); return; }
   if (id.startsWith('produkt-') && !$(id) && BY_ID[id.slice(8)]) {
@@ -411,9 +447,18 @@ function onHash(){
   const el = $(id);
   if (!el) return;
   if (el.tagName === 'DETAILS') el.open = true;
-  el.scrollIntoView();
+  el.scrollIntoView({behavior: instant === true ? 'instant' : 'auto'});
 }
 addEventListener('hashchange', onHash);
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute('href') === location.hash) onHash();
+});
+addEventListener('storage', e => {
+  if (e.key !== STORE) return;
+  try { state.cart = cleanCart(JSON.parse(e.newValue)); } catch (_) { return; }
+  renderCart();
+});
 
 function faqSchema(){
   const s = document.createElement('script');
@@ -422,27 +467,32 @@ function faqSchema(){
   document.head.appendChild(s);
 }
 
-let started = false;
-function start(saved){
-  if (started) return;
-  started = true;
-  if (saved && typeof saved === 'object' && saved.cart) {
-    state.cart = cleanCart(saved.cart);
-    state.filter = CATS.includes(saved.filter) ? saved.filter : 'Alle';
-    state.finder = cleanFinder(saved.finder);
-    state.fit = typeof saved.fit === 'string' ? saved.fit.slice(0, 8) : '';
-    state.tank = saved.tank === 'visible' || saved.tank === 'wall' ? saved.tank : '';
-    state.calc = cleanCalc(saved.calc);
-  } else {
-    try { state.cart = cleanCart(JSON.parse(localStorage.getItem(STORE))); } catch (e) {}
-  }
+function restore(saved){
+  if (!saved || typeof saved !== 'object') return false;
+  if (saved.cart) state.cart = cleanCart(saved.cart);
+  if (CATS.includes(saved.filter)) state.filter = saved.filter;
+  if (saved.finder) state.finder = cleanFinder(saved.finder);
+  if (typeof saved.fit === 'string') state.fit = saved.fit.trim().slice(0, 8);
+  if (saved.tank === 'visible' || saved.tank === 'wall') state.tank = saved.tank;
+  if (saved.calc) state.calc = cleanCalc(saved.calc);
+  return true;
+}
+function sync(){
   $('fit-cm').value = state.fit;
   for (const id in CALC) $(id).value = state.calc[CALC[id]];
-  render(); faqSchema(); onHash();
+  render();
 }
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({cart: state.cart, filter: state.filter, finder: state.finder, fit: state.fit, tank: state.tank, calc: state.calc}));
-if (hot && hot.ready) { hot.ready(start); setTimeout(() => start(hot.data), 1500); } else start(hot && hot.data);
+let touched = false;
+for (const ev of ['pointerdown', 'keydown', 'input']) addEventListener(ev, e => { if (e.isTrusted) touched = true; }, true);
+
+// Sofort mit Standardwerten rendern; gespeicherter Zustand des Hosts kommt nach, solange niemand etwas angefasst hat.
+let hot = null;
+try { hot = window.claude && window.claude.hot; } catch (e) {}
+try { state.cart = cleanCart(JSON.parse(localStorage.getItem(STORE))); } catch (e) {}
+try { restore(hot && hot.data); } catch (e) {}
+sync(); faqSchema(); onHash(true);
+try { if (hot && hot.snapshot) hot.snapshot(() => ({cart: state.cart, filter: state.filter, finder: state.finder, fit: state.fit, tank: state.tank, calc: state.calc})); } catch (e) {}
+try { if (hot && hot.ready) hot.ready(d => { if (!touched && restore(d)) sync(); }); } catch (e) {}
 </script>
 </body>
 </html>
