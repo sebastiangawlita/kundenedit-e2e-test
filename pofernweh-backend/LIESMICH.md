@@ -26,7 +26,7 @@ Eigenes Projekt neben der Website (`pofernweh/`). Node.js und PostgreSQL, ohne F
 6. Beim Datenbankanbieter tägliche Sicherungen einschalten.
 
 ## Mit der Website verbinden
-Auf der Produktseite in der Verwaltung steht die fertige Adresse. Sie kommt in `pofernweh/partner.js` als `url`. Vorher müssen auf der Website die Aussagen „Ratgeber, kein Shop“ und „Gekauft wird beim Anbieter“ ersetzt werden.
+Bei jedem freigegebenen Produkt steht in der Verwaltung der fertige Eintrag für `pofernweh/partner.js`. Ändert ein Partner Preis, Versand oder Lieferzeit, muss der Eintrag dort neu übernommen werden.
 
 ## Lokal starten
 ```

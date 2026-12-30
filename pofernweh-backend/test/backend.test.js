@@ -222,6 +222,15 @@ test('Funde aus der Prüfung bleiben behoben', async () => {
   const neu = new Browser(); await neu.hole('/bestellungen/' + bestB); await neu.hole('/anmelden', { email: 'b@login.example.com', passwort: pw }); await q("update nutzer set totp_schritt = 0 where email = 'b@login.example.com'");
   assert.equal((await neu.hole('/code', { code: totpCode(b.geheimnis, Math.floor(Date.now() / 30000)) })).ziel, '/bestellungen/' + bestB);
 });
+test('Hinweis auf lange unbezahlte Bestellungen', async () => {
+  const id = await bestelle('pa', '7990-490'); await schritt(a, id, 'annehmen');
+  const nr = (await q('select nummer from bestellung where id = $1', [id]))[0].nummer, liste = async wer => (await wer.hole('/bestellungen?status=unbezahlt')).text;
+  assert.doesNotMatch(await liste(a), new RegExp(nr)); assert.doesNotMatch((await a.hole('/')).text, /nicht als bezahlt gemeldet/);
+  await q("update bestellung set angenommen_am = now() - interval '8 days' where id = $1", [id]);
+  for (const wer of [a, admin]) { assert.match(await liste(wer), new RegExp(nr)); assert.match((await wer.hole('/')).text, /1 Bestellung ist seit über sieben Tagen/); assert.match((await wer.hole('/bestellungen/' + id)).text, /Seit über sieben Tagen/); }
+  assert.doesNotMatch(await liste(b), new RegExp(nr)); assert.equal((await a.hole('/bestellungen.csv?status=unbezahlt')).text.split('\r\n').length, 2);
+  await schritt(a, id, 'bezahlt'); assert.doesNotMatch(await liste(admin), new RegExp(nr));
+});
 test('Kundendaten löschen entfernt alles Persönliche, Beträge bleiben', async () => {
   await admin.hole(`/bestellungen/${bestB}/anonym`, {});
   const [z] = await q('select b::text t, waren_cent from bestellung b where id = $1', [bestB]); assert.doesNotMatch(z.t, /mara|Muster|Weg 2/i); assert.equal(z.waren_cent, 1490);

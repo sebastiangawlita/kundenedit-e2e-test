@@ -1087,3 +1087,8 @@ button.text-btn{line-height:inherit}
 }
 /* Reisemodelle: Bild bleibt wie die Tropenstrahl-Galerie stehen, wenn rechts ein Aufklapper aufgeht */
 @media(min-width:761px){.product.concept>.model-image{position:sticky;top:calc(var(--header) + 22px)}}
+
+/* Marktplatz */
+.offer .button:disabled{background:#0421261a;border-color:transparent;color:var(--ink);opacity:1;cursor:not-allowed;box-shadow:none;transform:none}
+.legal ol{list-style:decimal;margin:0 0 1.2em;padding-left:1.4em}.legal ol li::marker{font-weight:700;color:var(--brick)}.legal .lead+p{margin-top:1em}.legal ol li{margin-bottom:.55em;line-height:1.55}
+.mnav-foot{flex-wrap:wrap}

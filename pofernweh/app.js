@@ -30,22 +30,21 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const link=id=>{const p=partner[id];try{const u=new URL(p?.url);return u.protocol==='https:'?u.href:''}catch{return ''}};
 function offerPrice(id){
  const p=partner[id]||{};
- return p.preis&&link(id)?'<strong>'+esc(p.preis)+'</strong><span>beim Anbieter'+(p.stand?', Stand '+esc(p.stand):'')+'. Der Preis kann abweichen.</span>':'';
+ return p.preis&&link(id)?'<strong>'+esc(p.preis)+'</strong><span>inkl. MwSt.'+(p.versand?', zzgl. '+esc(p.versand)+' Versand':'')+(p.lieferzeit?'. Lieferzeit: '+esc(p.lieferzeit):'')+'</span>':'';
 }
 function offerButton(id,small=false){
- const p=partner[id]||{},url=link(id);
- if(!url)return '';
- return '<a class="'+(small?'text-btn':'button coral')+' partner-link" href="'+esc(url)+'" target="_blank" rel="'+(p.provision===false?'':'sponsored ')+'nofollow noopener">'+(p.anbieter?'Bei '+esc(p.anbieter)+' ansehen':'Zum Anbieter')+'<span class="sr"> (öffnet in neuem Tab)</span></a>';
+ const url=link(id);
+ return url?'<a class="'+(small?'text-btn':'button coral')+' partner-link" href="'+esc(url)+'">Zur Bestellung</a>':'';
 }
 function offer(id){
- const p=partner[id]||{},btn=offerButton(id);
- if(!btn)return '<p class="offer-wait">Der Link zum Anbieter folgt.</p>';
+ const p=partner[id]||{},btn=offerButton(id),mehr=' <a href="/so-bestellst-du/">So bestellst du</a>';
+ if(!btn)return '<button class="button coral" disabled>Noch nicht bestellbar</button><p class="small ad-note">Verkauf und Versand übernimmt ein Händler. Sobald einer dabei ist, kannst du hier bestellen.'+mehr+'</p>';
  const price=offerPrice(id);
- return (price?'<div class="price">'+price+'</div>':'')+(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+btn+'<p class="small ad-note">'+(p.provision===false?'Direktlink zum Anbieter. Du kaufst dort, nicht bei PoFernweh.':'Kaufst du über diesen Link, erhalten wir eine Provision. Der Preis bleibt für dich gleich. <a href="/partnerlinks/">Mehr dazu</a>')+'</p>';
+ return (price?'<div class="price">'+price+'</div>':'')+btn+'<p class="small ad-note">Verkauf und Versand durch '+(esc(p.haendler)||'den Händler')+' (gewerblicher Händler). <a href="'+esc(link(id))+'#verkaeufer">Anschrift, Kontakt und Hersteller</a>.'+mehr+'</p>';
 }
 $$('[data-offer]').forEach(el=>{el.innerHTML=offer(el.dataset.offer)});
-$$('[data-offer-price]').forEach(el=>{const id=el.dataset.offerPrice,p=partner[id]||{};if(!link(id))return;el.textContent=p.preis?p.preis+(p.stand?' (Stand '+p.stand+')':''):'beim Anbieter'});
-$$('[data-offer-cta]').forEach(el=>{const b=offerButton(el.dataset.offerCta,true);if(b)el.innerHTML=((partner[el.dataset.offerCta]||{}).provision===false?'':'<span class="ad-tag">Anzeige</span>')+b;el.innerHTML='<span class="cta-cell">'+el.innerHTML+'</span>'});
+$$('[data-offer-price]').forEach(el=>{const id=el.dataset.offerPrice,p=partner[id]||{};if(!link(id))return;el.textContent=p.preis?p.preis+(p.versand?' zzgl. '+p.versand+' Versand':''):'auf der Bestellseite'});
+$$('[data-offer-cta]').forEach(el=>{const b=offerButton(el.dataset.offerCta,true);if(b)el.innerHTML=b;el.innerHTML='<span class="cta-cell">'+el.innerHTML+'</span>'});
 try{localStorage.removeItem('pofernweh-demo-2');localStorage.removeItem('pofernweh-demo-1')}catch{}
 function note(text){$('#announce').textContent=text}
 function close(){if(panel.open)panel.close()}
@@ -74,7 +73,7 @@ function menu(){
   '<a href="/produkte/">Alle Modelle</a>','<a href="/vergleich/">Vergleich</a>',
   '<p class="mnav-h">Entdecken</p>','<a href="/#anwendung">So funktioniert’s</a>','<a href="/fragen/">Häufige Fragen</a>',
   '<p class="mnav-h">Ratgeber</p>',...reads.map(r=>'<a href="/ratgeber/'+r[0]+'/">'+r[1]+'</a>'),'<a href="/ratgeber/">Alle Beiträge</a>'];
- dialog('Menü','<nav class="menu-items mnav" aria-label="Mobiles Menü">'+rows.map((r,i)=>r.replace(/^<(\w+)/,'<$1 style="--i:'+i+'"')).join('')+'</nav><button class="button coral" data-act="finder">Produktfinder starten</button><div class="mnav-foot"><a href="/partnerlinks/">Partnerlinks</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></div>','drawer');
+ dialog('Menü','<nav class="menu-items mnav" aria-label="Mobiles Menü">'+rows.map((r,i)=>r.replace(/^<(\w+)/,'<$1 style="--i:'+i+'"')).join('')+'</nav><button class="button coral" data-act="finder">Produktfinder starten</button><div class="mnav-foot"><a href="/so-bestellst-du/">So bestellst du</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a><a href="/nutzungsbedingungen/">Nutzungsbedingungen</a></div>','drawer');
 }
 const quiz=[
  ['Wo willst du die <span class="nb">Po-Dusche</span> nutzen?',['Meistens zu Hause','Meistens auf Reisen','Zu Hause und unterwegs','Im Camper oder auf dem Zeltplatz','Beim Wandern mit Rucksack']],
@@ -315,9 +314,9 @@ function share(){
  const product=$('main .product [data-offer]'),id=product?.dataset.offer,model=models.find(m=>m.id===id);
  let stick;
  if(model){
-  const cta=offerButton(id),p=partner[id]||{},price=p.preis&&link(id)?esc(p.preis)+' beim Anbieter':model.type;
+  const cta=offerButton(id),p=partner[id]||{},price=p.preis&&link(id)?esc(p.preis)+(p.versand?' zzgl. Versand':''):model.type;
   stick=document.createElement('aside');stick.className='stick';stick.setAttribute('aria-label',model.name+': zum Angebot');stick.inert=true;
-  stick.innerHTML='<div class="wrap stick-in"><img src="'+model.image+'" alt="" width="52" height="52"><span class="stick-name"><b>'+model.name+'</b><small>'+price+'</small></span>'+(cta?(p.provision===false?'':'<span class="ad-tag">Anzeige</span>')+cta:'<a class="text-btn sec" href="/vergleich/">Vergleichen</a><button class="button coral" data-act="finder">Passt das zu mir?</button>')+'</div>';
+  stick.innerHTML='<div class="wrap stick-in"><img src="'+model.image+'" alt="" width="52" height="52"><span class="stick-name"><b>'+model.name+'</b><small>'+price+'</small></span>'+(cta?cta:'<a class="text-btn sec" href="/vergleich/">Vergleichen</a><button class="button coral" data-act="finder">Passt das zu mir?</button>')+'</div>';
   document.body.insertBefore(stick,up);
  }
  up.className='totop';up.dataset.act='top';up.setAttribute('aria-label','Nach oben');up.innerHTML='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 15V2M1 7l5-5 5 5"/></svg>';
@@ -345,5 +344,5 @@ document.addEventListener('click',e=>{
 // Ein Anker auf eine Frage klappt sie auf.
 function openHash(){let el;try{el=location.hash.length>1&&document.querySelector(location.hash)}catch{}const d=el&&(el.matches('details')?el:el.closest('details'));if(d)d.open=true}
 addEventListener('hashchange',openHash);openHash();
-// Hinweise, die nur ohne Partnerlink stimmen: data-ohne-link="id id" oder "alle".
+// Hinweise, die nur ohne Bestelllink stimmen: data-ohne-link="id id" oder "alle".
 $$('[data-ohne-link]').forEach(el=>{const v=el.dataset.ohneLink,ids=v==='alle'?models.map(m=>m.id):v.split(' ');if(ids.some(id=>link(id)))el.hidden=true});

@@ -33,6 +33,7 @@ for (let m = 5; m >= 0; m--) for (let n = 0; n < 14 - 2 * m; n++, i++) {
   const schritte = m === 0 && n > 9 ? [[], ['annehmen'], ['annehmen', 'bezahlt'], []][n - 10] : i % 13 === 7 ? ['ablehnen'] : i % 11 === 6 ? ['annehmen', 'bezahlt', 'versandt', 'widerruf', 'erstattet'] : i % 9 === 4 ? ['annehmen', 'bezahlt', 'versandt', 'erstattung'] : ['annehmen', 'bezahlt', 'versandt'];
   for (const s of schritte) await aktion(b.id, s, { partnerId: null, nutzerId: admin.id, erstattungCent: Math.round(b.waren_cent / 5), sendungsnummer: s === 'versandt' ? 'DEMO' + b.id : '' });
   await q(`update bestellung set ${['angenommen', 'abgelehnt', 'bezahlt', 'versandt', 'widerrufen', 'erstattet'].map(f => `${f}_am = case when ${f}_am is not null then $2::timestamptz + interval '1 hour' end`).join(', ')} where id = $1`, [b.id, am]);
+  if (schritte.length === 1 && schritte[0] === 'annehmen') await q("update bestellung set eingang_am = now() - interval '10 days', angenommen_am = now() - interval '9 days' where id = $1", [b.id]);
   await q("update ereignis set am = $2::timestamptz + interval '1 hour' where bestellung_id = $1", [b.id, am]);
 }
 for (let m = 5; m >= 1; m--) for (const id of partner) {
